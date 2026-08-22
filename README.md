@@ -10,22 +10,13 @@ A lightweight, hardware-accelerated Windows network monitoring, traffic shaping,
 ---
 
 ## ✨ Features
-...
 
-<p align="center">
-  <strong>Real-time Windows network telemetry, per-application bandwidth monitor, firewall control, and geo-routed radar visualization.</strong>
-</p>
-
----
-
-## ✨ Features
-
-- 📊 **Real-Time Traffic Inspection:** Live download/upload speed tracking and sparkline telemetry for every active Windows process.
-- 🔥 **One-Click Firewall Rule Control:** Block or restore internet access per application instantly via the Windows Firewall engine.
-- 🌍 **Interactive Route Radar:** Real-time GeoJSON-powered vector map visualizing external network hops, remote autonomous systems (AS), and calculated fiber RTT latencies.
-- 📈 **Aggregate Rolling Graph:** Configurable time-window bandwidth visualizer with smooth geometry rendering.
-- ⚡ **Lightweight & High-Performance:** Built with .NET and hardware-accelerated WPF Direct-Render primitives.
-- 🌐 **Multi-Language Support:** Dynamic localization engine supporting English, Japanese, German, Spanish, French, and Italian.
+- **Real-Time Traffic Inspection:** Live download/upload speed tracking and sparkline telemetry for every active Windows process.
+- **One-Click Firewall Rule Control:** Block or restore internet access per application instantly via the Windows Firewall engine.
+- **Interactive Route Radar:** Real-time GeoJSON-powered vector map visualizing external network hops, remote autonomous systems (AS), and calculated fiber RTT latencies.
+- **Aggregate Rolling Graph:** Configurable time-window bandwidth visualizer with smooth geometry rendering.
+- **Lightweight & High-Performance:** Built with .NET and hardware-accelerated WPF Direct-Render primitives.
+- **Multi-Language Support:** Dynamic runtime localization supporting English, German, Spanish, French, Italian, Japanese, Polish, Portuguese, Russian, and Simplified Chinese.
 
 ---
 
@@ -49,19 +40,27 @@ Startup behavior toggles, system tray configuration, and runtime localization sw
 
 ### Prerequisites
 - Windows 10 (1809+) or Windows 11 (x64)
-- [.NET 8.0+ Desktop Runtime](https://dotnet.microsoft.com/download) *(Included automatically in the self-contained installer)*
-- Administrator privileges (required for Windows Firewall API rules and TCP table inspection)
+- Administrator privileges (required for Windows Filtering Platform rules and TCP socket table inspection)
 
 ### Installation
-
 1. Download the latest **`NetPulseShaper_Setup_v1.0.0.exe`** from the [Releases](https://github.com/ghostrager1990/NetPulseShaper/releases) page.
-2. Run the installer and launch the application.
+2. Run the installer and launch **NetPulseShaper**.
 
 ---
 
-## 🛠️ Building from Source
+## 🛠️ Credits & Attribution
 
-1. Clone the repository:
-   ```bash
-   git clone [https://github.com/ghostrager1990/NetPulseShaper.git](https://github.com/ghostrager1990/NetPulseShaper.git)
-   cd NetPulseShaper
+NetPulseShaper is developed and maintained by **Stanorius** ([@ghostrager1990](https://github.com/ghostrager1990)).
+
+This project is made possible through the following open-source projects and libraries:
+
+* **[WPF-UI](https://github.com/lepoco/wpfui)** — Modern Fluent 2 UI components and design systems for WPF.
+* **[WinDivert](https://reqrypt.org/windivert.html)** — User-mode packet capture and kernel-level network diversion for Windows.
+* **[MaxMind GeoLite2 / IP2Location](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data)** — IP geolocation lookups and ASN resolution datasets.
+* **[Inno Setup](https://jrsoftware.org/isinfo.php)** — Packaging and deployment installer automation engine.
+
+---
+
+## 📄 License
+
+This project is licensed under the [MIT License](LICENSE) — see the LICENSE file for details.
