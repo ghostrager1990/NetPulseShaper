@@ -1,5 +1,17 @@
 # NetPulseShaper
 
+![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?style=flat-square&logo=windows)
+![Framework](https://img.shields.io/badge/.NET%20Runtime-.NET%2010%20WPF-512BD4?style=flat-square&logo=dotnet)
+![License](https://img.shields.io/badge/License-MIT-F5A623?style=flat-square)
+[![Release](https://img.shields.io/github/v/release/ghostrager1990/NetPulseShaper?style=flat-square&color=00B4D8&label=release)](https://github.com/ghostrager1990/NetPulseShaper/releases/latest)
+
+A lightweight, hardware-accelerated Windows network monitoring, traffic shaping, and application firewall utility with real-time per-process socket inspection, global Route Radar telemetry, and WFP driver integration.
+
+---
+
+## ✨ Features
+...
+
 <p align="center">
   <strong>Real-time Windows network telemetry, per-application bandwidth monitor, firewall control, and geo-routed radar visualization.</strong>
 </p>
