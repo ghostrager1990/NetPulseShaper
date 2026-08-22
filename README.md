@@ -17,6 +17,22 @@
 
 ---
 
+## 📸 Interface Preview
+
+### Network Monitor & Process Inspection
+Real-time per-process socket inspection, bidirectional transfer speeds, and traffic sparklines.
+![Network Monitor](docs/images/network_monitor.png)
+
+### Route Radar & Geo-Routing Telemetry
+Endpoint geographic tracking, real-time hop discovery, and latency measurement over a dark vector map.
+![Route Radar](docs/images/route_radar.png)
+
+### Settings & Firewall Management
+Startup behavior toggles, system tray configuration, and runtime localization switching.
+![Settings & Options](docs/images/options.png)
+
+---
+
 ## 🚀 Getting Started
 
 ### Prerequisites
@@ -26,7 +42,7 @@
 
 ### Installation
 
-1. Download the latest **`NetPulseShaper-v1.0.0-Setup-x64.exe`** from the [Releases](https://github.com/ghostrager1990/NetPulseShaper/releases) page.
+1. Download the latest **`NetPulseShaper_Setup_v1.0.0.exe`** from the [Releases](https://github.com/ghostrager1990/NetPulseShaper/releases) page.
 2. Run the installer and launch the application.
 
 ---
