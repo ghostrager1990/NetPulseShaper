@@ -1,0 +1,53 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="Hero.Subtitle">МОНИТОРИНГ СЕТИ И БРАНДМАУЭР ПРИЛОЖЕНИЙ • ОТ STANORIUS</sys:String>
+
+    <sys:String x:Key="Tab.Monitor">Сетевой Монитор</sys:String>
+    <sys:String x:Key="Tab.Radar">Радар Маршрутов</sys:String>
+    <sys:String x:Key="Tab.Options">Параметры</sys:String>
+
+    <sys:String x:Key="Btn.BlockAll">ЗАБЛОКИРОВАТЬ ВСЁ</sys:String>
+    <sys:String x:Key="Btn.UnblockAll">РАЗБЛОКИРОВАТЬ ВСЁ</sys:String>
+    <sys:String x:Key="Btn.PauseEngine">Пауза Движка</sys:String>
+    <sys:String x:Key="Btn.StartEngine">Запуск Движка</sys:String>
+
+    <sys:String x:Key="Search.Placeholder">Поиск активных приложений...</sys:String>
+    <sys:String x:Key="Col.Application">Приложение</sys:String>
+    <sys:String x:Key="Col.DownloadSpeed">Скорость Загрузки</sys:String>
+    <sys:String x:Key="Col.UploadSpeed">Скорость Отдачи</sys:String>
+    <sys:String x:Key="Col.FirewallStatus">Брандмауэр</sys:String>
+    <sys:String x:Key="Col.FirewallControl">Управление</sys:String>
+
+    <sys:String x:Key="Radar.ActiveTransfers">АКТИВНЫЕ ПЕРЕДАЧИ</sys:String>
+    <sys:String x:Key="Radar.Sub">Приложения, передающие сетевые данные</sys:String>
+    <sys:String x:Key="Radar.NoTransfers">Активных сетевых передач не обнаружено</sys:String>
+    <sys:String x:Key="Radar.Target">Узел Назначения:</sys:String>
+    <sys:String x:Key="Radar.Org">Организация:</sys:String>
+    <sys:String x:Key="Radar.Latency">Общая Задержка RTT:</sys:String>
+
+    <sys:String x:Key="Opt.Title">Настройки и Параметры</sys:String>
+    <sys:String x:Key="Opt.Subtitle">Поведение при запуске системы и управление брандмауэром</sys:String>
+    <sys:String x:Key="Opt.General">ОБЩИЕ</sys:String>
+    <sys:String x:Key="Opt.StartBoot">Запускать NetPulseShaper при старте Windows</sys:String>
+    <sys:String x:Key="Opt.StartHidden">Запускать свернутым в системный трей</sys:String>
+    <sys:String x:Key="Opt.MinimizeTray">Сворачивать в трей при закрытии вместо выхода</sys:String>
+    <sys:String x:Key="Opt.Language">ЯЗЫК</sys:String>
+    <sys:String x:Key="Opt.FirewallMgmt">УПРАВЛЕНИЕ БРАНДМАУЭРОМ</sys:String>
+    <sys:String x:Key="Opt.ResetRules">Сбросить Правила Брандмауэра</sys:String>
+    <sys:String x:Key="Opt.ResetRulesDesc">Удаляет все активные блокировки, созданные NetPulseShaper в Брандмауэре Windows.</sys:String>
+    <sys:String x:Key="Opt.ClearBlocksBtn">Снять Блокировки...</sys:String>
+
+    <sys:String x:Key="Graph.TotalUsage">ОБЩИЙ ТРАФИК СЕТИ</sys:String>
+    <sys:String x:Key="Graph.Window">Интервал:</sys:String>
+    <sys:String x:Key="Status.InfoBtn">Информация и Движок</sys:String>
+
+    <sys:String x:Key="Tooltip.BlockAll">Включить/выключить мгновенную блокировку всего исходящего сетевого трафика.</sys:String>
+    <sys:String x:Key="Tooltip.Engine">Приостановить или возобновить перехват пакетов и сбор телеметрии.</sys:String>
+    <sys:String x:Key="Tooltip.Search">Фильтровать активные процессы по имени исполняемого файла.</sys:String>
+    <sys:String x:Key="Tooltip.BlockButton">Создать или удалить правило блокировки Windows Filtering Platform для этой программы.</sys:String>
+    <sys:String x:Key="Tooltip.GraphWindow">Выбрать временной интервал буфера истории телеметрии.</sys:String>
+    <sys:String x:Key="Tooltip.InfoBtn">Просмотреть архитектурные характеристики, лицензии и благодарности сторонним авторам.</sys:String>
+    <sys:String x:Key="Tooltip.ResetRules">Удалить все правила NetPulseShaper из Брандмауэра Windows.</sys:String>
+</ResourceDictionary>

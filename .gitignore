@@ -1,0 +1,14 @@
+# Create .gitignore to exclude build artifacts and sensitive files
+@"
+[Bb]in/
+[Oo]bj/
+publish/
+installer_output/
+.vs/
+*.user
+*.suo
+"@ | Out-File -FilePath .gitignore -Encoding utf8
+
+# Initialize repository
+git init
+git branch -M main

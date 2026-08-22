@@ -1,0 +1,53 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="Hero.Subtitle">ネットワークモニター &amp; アプリケーションファイアウォール • BY STANORIUS</sys:String>
+
+    <sys:String x:Key="Tab.Monitor">ネットワークモニター</sys:String>
+    <sys:String x:Key="Tab.Radar">ルートレーダー</sys:String>
+    <sys:String x:Key="Tab.Options">オプション</sys:String>
+
+    <sys:String x:Key="Btn.BlockAll">全通信を遮断</sys:String>
+    <sys:String x:Key="Btn.UnblockAll">全遮断を解除</sys:String>
+    <sys:String x:Key="Btn.PauseEngine">監視を一時停止</sys:String>
+    <sys:String x:Key="Btn.StartEngine">監視を開始</sys:String>
+
+    <sys:String x:Key="Search.Placeholder">実行中のアプリを検索...</sys:String>
+    <sys:String x:Key="Col.Application">アプリケーション</sys:String>
+    <sys:String x:Key="Col.DownloadSpeed">受信速度</sys:String>
+    <sys:String x:Key="Col.UploadSpeed">送信速度</sys:String>
+    <sys:String x:Key="Col.FirewallStatus">状態</sys:String>
+    <sys:String x:Key="Col.FirewallControl">制御</sys:String>
+
+    <sys:String x:Key="Radar.ActiveTransfers">通信中のプロセス</sys:String>
+    <sys:String x:Key="Radar.Sub">ネットワークデータを送受信中のアプリ</sys:String>
+    <sys:String x:Key="Radar.NoTransfers">アクティブな通信は検出されていません</sys:String>
+    <sys:String x:Key="Radar.Target">接続先端:</sys:String>
+    <sys:String x:Key="Radar.Org">組織名:</sys:String>
+    <sys:String x:Key="Radar.Latency">合計RTTレイテンシ:</sys:String>
+
+    <sys:String x:Key="Opt.Title">設定 &amp; オプション</sys:String>
+    <sys:String x:Key="Opt.Subtitle">スタートアップ動作およびファイアウォール設定</sys:String>
+    <sys:String x:Key="Opt.General">一般設定</sys:String>
+    <sys:String x:Key="Opt.StartBoot">Windows起動時にNetPulseShaperを開始</sys:String>
+    <sys:String x:Key="Opt.StartHidden">システムトレイに最小化して起動</sys:String>
+    <sys:String x:Key="Opt.MinimizeTray">閉じるボタンでトレイに最小化</sys:String>
+    <sys:String x:Key="Opt.Language">表示言語</sys:String>
+    <sys:String x:Key="Opt.FirewallMgmt">ファイアウォール管理</sys:String>
+    <sys:String x:Key="Opt.ResetRules">全ファイアウォールルールの初期化</sys:String>
+    <sys:String x:Key="Opt.ResetRulesDesc">NetPulseShaperが作成したWindowsファイアウォール上の遮断ルールを全解除します。</sys:String>
+    <sys:String x:Key="Opt.ClearBlocksBtn">遮断ルールを解除...</sys:String>
+
+    <sys:String x:Key="Graph.TotalUsage">トータルネットワークトラフィック</sys:String>
+    <sys:String x:Key="Graph.Window">時間幅:</sys:String>
+    <sys:String x:Key="Status.InfoBtn">情報 &amp; エンジン詳細</sys:String>
+
+    <sys:String x:Key="Tooltip.BlockAll">すべてのアクティブな送信ネットワーク通信を即座にファイアウォールで遮断します。</sys:String>
+    <sys:String x:Key="Tooltip.Engine">パケット監視とテレメトリ収集を一時停止または再開します。</sys:String>
+    <sys:String x:Key="Tooltip.Search">実行可能ファイル名でアプリケーションを検索・絞り込みます。</sys:String>
+    <sys:String x:Key="Tooltip.BlockButton">このアプリケーションのWindowsファイアウォールブロックルールを作成・解除します。</sys:String>
+    <sys:String x:Key="Tooltip.GraphWindow">グラフの表示時間ウィンドウ（秒）を切り替えます。</sys:String>
+    <sys:String x:Key="Tooltip.InfoBtn">エンジン仕様、ライセンス情報、サードパーティクレジットを表示します。</sys:String>
+    <sys:String x:Key="Tooltip.ResetRules">NetPulseShaperによって作成されたすべてのブロックルールを削除します。</sys:String>
+</ResourceDictionary>

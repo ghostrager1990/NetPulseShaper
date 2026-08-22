@@ -1,0 +1,53 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="Hero.Subtitle">MONITOR SIECI &amp; ZAPORA APLIKACYJNA • TWÓRCA: STANORIUS</sys:String>
+
+    <sys:String x:Key="Tab.Monitor">Monitor Sieci</sys:String>
+    <sys:String x:Key="Tab.Radar">Radar Tras</sys:String>
+    <sys:String x:Key="Tab.Options">Opcje</sys:String>
+
+    <sys:String x:Key="Btn.BlockAll">ZABLOKUJ WSZYSTKO</sys:String>
+    <sys:String x:Key="Btn.UnblockAll">ODBLOKUJ WSZYSTKO</sys:String>
+    <sys:String x:Key="Btn.PauseEngine">Wstrzymaj Silnik</sys:String>
+    <sys:String x:Key="Btn.StartEngine">Uruchom Silnik</sys:String>
+
+    <sys:String x:Key="Search.Placeholder">Szukaj aktywnych aplikacji...</sys:String>
+    <sys:String x:Key="Col.Application">Aplikacja</sys:String>
+    <sys:String x:Key="Col.DownloadSpeed">Pobieranie</sys:String>
+    <sys:String x:Key="Col.UploadSpeed">Wysyłanie</sys:String>
+    <sys:String x:Key="Col.FirewallStatus">Stan Zapory</sys:String>
+    <sys:String x:Key="Col.FirewallControl">Kontrola</sys:String>
+
+    <sys:String x:Key="Radar.ActiveTransfers">AKTYWNE TRANSFERY</sys:String>
+    <sys:String x:Key="Radar.Sub">Aplikacje przesyłające dane sieciowe</sys:String>
+    <sys:String x:Key="Radar.NoTransfers">Nie wykryto aktywnych transferów sieciowych</sys:String>
+    <sys:String x:Key="Radar.Target">Węzeł Docelowy:</sys:String>
+    <sys:String x:Key="Radar.Org">Organizacja:</sys:String>
+    <sys:String x:Key="Radar.Latency">Całkowite Opóźnienie RTT:</sys:String>
+
+    <sys:String x:Key="Opt.Title">Ustawienia &amp; Opcje</sys:String>
+    <sys:String x:Key="Opt.Subtitle">Zachowanie startowe oraz zarządzanie zaporą</sys:String>
+    <sys:String x:Key="Opt.General">OGÓLNE</sys:String>
+    <sys:String x:Key="Opt.StartBoot">Uruchamiaj NetPulseShaper przy starcie Windows</sys:String>
+    <sys:String x:Key="Opt.StartHidden">Uruchamiaj zminimalizowany w zasobniku systemowym</sys:String>
+    <sys:String x:Key="Opt.MinimizeTray">Minimalizuj do zasobnika zamiast zamykać</sys:String>
+    <sys:String x:Key="Opt.Language">JĘZYK</sys:String>
+    <sys:String x:Key="Opt.FirewallMgmt">ZARZĄDZANIE ZAPORĄ</sys:String>
+    <sys:String x:Key="Opt.ResetRules">Zresetuj Reguły Zapory</sys:String>
+    <sys:String x:Key="Opt.ResetRulesDesc">Usuwa wszystkie aktywne blokady utworzone przez NetPulseShaper w Zaporze Windows.</sys:String>
+    <sys:String x:Key="Opt.ClearBlocksBtn">Usuń Blokady...</sys:String>
+
+    <sys:String x:Key="Graph.TotalUsage">CAŁKOWITE ZUŻYCIE SIECI</sys:String>
+    <sys:String x:Key="Graph.Window">Okno:</sys:String>
+    <sys:String x:Key="Status.InfoBtn">Informacje &amp; Szczegóły Silnika</sys:String>
+
+    <sys:String x:Key="Tooltip.BlockAll">Włącz lub wyłącz natychmiastową blokadę całego ruchu wychodzącego.</sys:String>
+    <sys:String x:Key="Tooltip.Engine">Wstrzymaj lub wznów przechwytywanie pakietów i telemetrię.</sys:String>
+    <sys:String x:Key="Tooltip.Search">Filtruj aktywne procesy według nazwy pliku wykonywalnego.</sys:String>
+    <sys:String x:Key="Tooltip.BlockButton">Przełącz regułę blokady w Zaporze Windows dla tego programu.</sys:String>
+    <sys:String x:Key="Tooltip.GraphWindow">Wybierz zakres czasu dla wykresu historii telemetrii.</sys:String>
+    <sys:String x:Key="Tooltip.InfoBtn">Wyświetl specyfikację techniczną silnika, licencje i podziękowania.</sys:String>
+    <sys:String x:Key="Tooltip.ResetRules">Usuń z Zapory Windows wszystkie blokady utworzone przez NetPulseShaper.</sys:String>
+</ResourceDictionary>

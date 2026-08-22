@@ -1,0 +1,53 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="Hero.Subtitle">NETWORK MONITOR &amp; APPLICATION FIREWALL • BY STANORIUS</sys:String>
+
+    <sys:String x:Key="Tab.Monitor">Network Monitor</sys:String>
+    <sys:String x:Key="Tab.Radar">Route Radar</sys:String>
+    <sys:String x:Key="Tab.Options">Options</sys:String>
+
+    <sys:String x:Key="Btn.BlockAll">BLOCK ALL</sys:String>
+    <sys:String x:Key="Btn.UnblockAll">UNBLOCK ALL</sys:String>
+    <sys:String x:Key="Btn.PauseEngine">Pause Engine</sys:String>
+    <sys:String x:Key="Btn.StartEngine">Start Engine</sys:String>
+
+    <sys:String x:Key="Search.Placeholder">Search active applications...</sys:String>
+    <sys:String x:Key="Col.Application">Application</sys:String>
+    <sys:String x:Key="Col.DownloadSpeed">Download Speed</sys:String>
+    <sys:String x:Key="Col.UploadSpeed">Upload Speed</sys:String>
+    <sys:String x:Key="Col.FirewallStatus">Firewall Status</sys:String>
+    <sys:String x:Key="Col.FirewallControl">Firewall Control</sys:String>
+
+    <sys:String x:Key="Radar.ActiveTransfers">ACTIVE TRANSFERS</sys:String>
+    <sys:String x:Key="Radar.Sub">Applications transmitting network data</sys:String>
+    <sys:String x:Key="Radar.NoTransfers">No active network transfers detected</sys:String>
+    <sys:String x:Key="Radar.Target">Target Endpoint:</sys:String>
+    <sys:String x:Key="Radar.Org">Organization:</sys:String>
+    <sys:String x:Key="Radar.Latency">Total RTT Latency:</sys:String>
+
+    <sys:String x:Key="Opt.Title">Settings &amp; Options</sys:String>
+    <sys:String x:Key="Opt.Subtitle">System startup behaviors and firewall controls</sys:String>
+    <sys:String x:Key="Opt.General">GENERAL</sys:String>
+    <sys:String x:Key="Opt.StartBoot">Start NetPulseShaper on Windows boot</sys:String>
+    <sys:String x:Key="Opt.StartHidden">Launch minimized to System Tray</sys:String>
+    <sys:String x:Key="Opt.MinimizeTray">Minimize to Tray on close instead of exiting</sys:String>
+    <sys:String x:Key="Opt.Language">LANGUAGE</sys:String>
+    <sys:String x:Key="Opt.FirewallMgmt">FIREWALL MANAGEMENT</sys:String>
+    <sys:String x:Key="Opt.ResetRules">Reset All Firewall Rules</sys:String>
+    <sys:String x:Key="Opt.ResetRulesDesc">Clears all active blocks created by NetPulseShaper in Windows Firewall.</sys:String>
+    <sys:String x:Key="Opt.ClearBlocksBtn">Clear Blocks...</sys:String>
+
+    <sys:String x:Key="Graph.TotalUsage">TOTAL NETWORK USAGE</sys:String>
+    <sys:String x:Key="Graph.Window">Window:</sys:String>
+    <sys:String x:Key="Status.InfoBtn">Info &amp; Engine Details</sys:String>
+
+    <sys:String x:Key="Tooltip.BlockAll">Toggle instant firewall blockade for all active outbound network traffic.</sys:String>
+    <sys:String x:Key="Tooltip.Engine">Pause or resume live socket packet sniffing and telemetry collection.</sys:String>
+    <sys:String x:Key="Tooltip.Search">Filter active applications by executable name.</sys:String>
+    <sys:String x:Key="Tooltip.BlockButton">Create or remove a Windows Filtering Platform block rule for this executable.</sys:String>
+    <sys:String x:Key="Tooltip.GraphWindow">Select the rolling telemetry time window history buffer.</sys:String>
+    <sys:String x:Key="Tooltip.InfoBtn">View architectural engine specifications, licenses, and third-party credits.</sys:String>
+    <sys:String x:Key="Tooltip.ResetRules">Delete all NetPulseShaper blocking rules from Windows Firewall.</sys:String>
+</ResourceDictionary>

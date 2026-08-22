@@ -1,0 +1,53 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="Hero.Subtitle">NETZWERK-ÜBERWACHUNG &amp; ANWENDUNGS-FIREWALL • VON STANORIUS</sys:String>
+
+    <sys:String x:Key="Tab.Monitor">Netzwerk-Monitor</sys:String>
+    <sys:String x:Key="Tab.Radar">Routen-Radar</sys:String>
+    <sys:String x:Key="Tab.Options">Optionen</sys:String>
+
+    <sys:String x:Key="Btn.BlockAll">ALLE BLOCKIEREN</sys:String>
+    <sys:String x:Key="Btn.UnblockAll">ALLE FREIGEBEN</sys:String>
+    <sys:String x:Key="Btn.PauseEngine">Engine Pausieren</sys:String>
+    <sys:String x:Key="Btn.StartEngine">Engine Starten</sys:String>
+
+    <sys:String x:Key="Search.Placeholder">Aktive Anwendungen durchsuchen...</sys:String>
+    <sys:String x:Key="Col.Application">Anwendung</sys:String>
+    <sys:String x:Key="Col.DownloadSpeed">Download-Geschwindigkeit</sys:String>
+    <sys:String x:Key="Col.UploadSpeed">Upload-Geschwindigkeit</sys:String>
+    <sys:String x:Key="Col.FirewallStatus">Firewall-Status</sys:String>
+    <sys:String x:Key="Col.FirewallControl">Firewall-Steuerung</sys:String>
+
+    <sys:String x:Key="Radar.ActiveTransfers">AKTIVE ÜBERTRAGUNGEN</sys:String>
+    <sys:String x:Key="Radar.Sub">Anwendungen mit Netzwerkaktivität</sys:String>
+    <sys:String x:Key="Radar.NoTransfers">Keine aktiven Netzwerkübertragungen erkannt</sys:String>
+    <sys:String x:Key="Radar.Target">Ziel-Endpunkt:</sys:String>
+    <sys:String x:Key="Radar.Org">Organisation:</sys:String>
+    <sys:String x:Key="Radar.Latency">Gesamte RTT-Latenz:</sys:String>
+
+    <sys:String x:Key="Opt.Title">Einstellungen &amp; Optionen</sys:String>
+    <sys:String x:Key="Opt.Subtitle">Systemstartverhalten und Firewall-Steuerung</sys:String>
+    <sys:String x:Key="Opt.General">ALLGEMEIN</sys:String>
+    <sys:String x:Key="Opt.StartBoot">NetPulseShaper beim Windows-Start ausführen</sys:String>
+    <sys:String x:Key="Opt.StartHidden">Minimiert im Infobereich (Tray) starten</sys:String>
+    <sys:String x:Key="Opt.MinimizeTray">Beim Schließen ins Tray minimieren statt beenden</sys:String>
+    <sys:String x:Key="Opt.Language">SPRACHE</sys:String>
+    <sys:String x:Key="Opt.FirewallMgmt">FIREWALL-VERWALTUNG</sys:String>
+    <sys:String x:Key="Opt.ResetRules">Alle Firewall-Regeln zurücksetzen</sys:String>
+    <sys:String x:Key="Opt.ResetRulesDesc">Löscht alle von NetPulseShaper in der Windows-Firewall erstellten Blockaden.</sys:String>
+    <sys:String x:Key="Opt.ClearBlocksBtn">Blockaden löschen...</sys:String>
+
+    <sys:String x:Key="Graph.TotalUsage">GESAMTE NETZWERKNUTZUNG</sys:String>
+    <sys:String x:Key="Graph.Window">Fenster:</sys:String>
+    <sys:String x:Key="Status.InfoBtn">Info &amp; Engine-Details</sys:String>
+
+    <sys:String x:Key="Tooltip.BlockAll">Sofortige Firewall-Blockierung für den gesamten ausgehenden Datenverkehr umschalten.</sys:String>
+    <sys:String x:Key="Tooltip.Engine">Paketerfassung und Telemetrie-Streaming pausieren oder fortsetzen.</sys:String>
+    <sys:String x:Key="Tooltip.Search">Aktive Prozesse nach Anwendungsnamen filtern.</sys:String>
+    <sys:String x:Key="Tooltip.BlockButton">Windows Filtering Platform Blockregel für dieses Programm umschalten.</sys:String>
+    <sys:String x:Key="Tooltip.GraphWindow">Zeitfenster für den rollenden Telemetriepuffer auswählen.</sys:String>
+    <sys:String x:Key="Tooltip.InfoBtn">Architekturdetails, Lizenzen und Danksagungen anzeigen.</sys:String>
+    <sys:String x:Key="Tooltip.ResetRules">Alle NetPulseShaper-Regeln aus der Windows-Firewall entfernen.</sys:String>
+</ResourceDictionary>

@@ -1,0 +1,53 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="Hero.Subtitle">MONITEUR RÉSEAU &amp; PARE-FEU APPLICATIF • PAR STANORIUS</sys:String>
+
+    <sys:String x:Key="Tab.Monitor">Moniteur Réseau</sys:String>
+    <sys:String x:Key="Tab.Radar">Radar de Routage</sys:String>
+    <sys:String x:Key="Tab.Options">Options</sys:String>
+
+    <sys:String x:Key="Btn.BlockAll">TOUT BLOQUER</sys:String>
+    <sys:String x:Key="Btn.UnblockAll">TOUT DÉBLOQUER</sys:String>
+    <sys:String x:Key="Btn.PauseEngine">Suspendre Moteur</sys:String>
+    <sys:String x:Key="Btn.StartEngine">Démarrer Moteur</sys:String>
+
+    <sys:String x:Key="Search.Placeholder">Rechercher des applications actives...</sys:String>
+    <sys:String x:Key="Col.Application">Application</sys:String>
+    <sys:String x:Key="Col.DownloadSpeed">Vitesse de Réception</sys:String>
+    <sys:String x:Key="Col.UploadSpeed">Vitesse d'Émission</sys:String>
+    <sys:String x:Key="Col.FirewallStatus">État Pare-feu</sys:String>
+    <sys:String x:Key="Col.FirewallControl">Contrôle Pare-feu</sys:String>
+
+    <sys:String x:Key="Radar.ActiveTransfers">TRANSFERTS ACTIFS</sys:String>
+    <sys:String x:Key="Radar.Sub">Applications émettant des données réseau</sys:String>
+    <sys:String x:Key="Radar.NoTransfers">Aucun transfert réseau actif détecté</sys:String>
+    <sys:String x:Key="Radar.Target">Point de Terminaison :</sys:String>
+    <sys:String x:Key="Radar.Org">Organisation :</sys:String>
+    <sys:String x:Key="Radar.Latency">Latence RTT Totale :</sys:String>
+
+    <sys:String x:Key="Opt.Title">Paramètres &amp; Options</sys:String>
+    <sys:String x:Key="Opt.Subtitle">Comportements au démarrage système et règles pare-feu</sys:String>
+    <sys:String x:Key="Opt.General">GÉNÉRAL</sys:String>
+    <sys:String x:Key="Opt.StartBoot">Lancer NetPulseShaper au démarrage de Windows</sys:String>
+    <sys:String x:Key="Opt.StartHidden">Démarrer réduit dans la zone de notification</sys:String>
+    <sys:String x:Key="Opt.MinimizeTray">Réduire dans la zone de notification au lieu de quitter</sys:String>
+    <sys:String x:Key="Opt.Language">LANGUE</sys:String>
+    <sys:String x:Key="Opt.FirewallMgmt">GESTION DU PARE-FEU</sys:String>
+    <sys:String x:Key="Opt.ResetRules">Réinitialiser les Règles Pare-feu</sys:String>
+    <sys:String x:Key="Opt.ResetRulesDesc">Supprime tous les blocages actifs créés par NetPulseShaper dans le Pare-feu Windows.</sys:String>
+    <sys:String x:Key="Opt.ClearBlocksBtn">Effacer les Blocages...</sys:String>
+
+    <sys:String x:Key="Graph.TotalUsage">UTILISATION GLOBALE DU RÉSEAU</sys:String>
+    <sys:String x:Key="Graph.Window">Fenêtre :</sys:String>
+    <sys:String x:Key="Status.InfoBtn">Infos &amp; Détails du Moteur</sys:String>
+
+    <sys:String x:Key="Tooltip.BlockAll">Basculer le blocage pare-feu immédiat sur tout le trafic sortant.</sys:String>
+    <sys:String x:Key="Tooltip.Engine">Suspendre ou reprendre la capture de paquets et la télémétrie.</sys:String>
+    <sys:String x:Key="Tooltip.Search">Filtrer les processus actifs par nom de fichier exécutable.</sys:String>
+    <sys:String x:Key="Tooltip.BlockButton">Créer ou retirer la règle de blocage Windows Filtering Platform.</sys:String>
+    <sys:String x:Key="Tooltip.GraphWindow">Sélectionner la durée d'historique du graphique réseau.</sys:String>
+    <sys:String x:Key="Tooltip.InfoBtn">Voir les spécifications du moteur, les licences et les crédits tiers.</sys:String>
+    <sys:String x:Key="Tooltip.ResetRules">Supprimer toutes les règles créées par NetPulseShaper du pare-feu.</sys:String>
+</ResourceDictionary>

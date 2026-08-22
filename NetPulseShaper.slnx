@@ -1,0 +1,12 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="NetPulseShaper.Core/NetPulseShaper.Core.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="NetPulseShaper.UI/NetPulseShaper.UI.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+</Solution>
