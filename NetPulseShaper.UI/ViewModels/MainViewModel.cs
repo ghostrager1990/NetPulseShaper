@@ -87,11 +87,23 @@ namespace NetPulseShaper.UI.ViewModels
 
         public List<int> AvailableTimeWindows => new() { 30, 60, 120, 300 };
 
+        public string AppVersionFull { get; } = GetAppVersionString();
+        public string InfoHeaderTitle => $"NetPulseShaper {AppVersionFull}";
+
+        private static string GetAppVersionString()
+        {
+            var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+            return v == null ? "v1.0.0" : $"v{v.Major}.{v.Minor}.{v.Build}";
+        }
+
         public RelayCommand ToggleEngineCommand { get; }
         public RelayCommand ToggleBlockAllCommand { get; }
         public RelayCommand ToggleInfoDialogCommand { get; }
         public RelayCommand ResetDefaultsCommand { get; }
         public RelayCommand OpenGithubCommand { get; }
+        public RelayCommand CopyDiagnosticsCommand { get; }
+        public RelayCommand<ProcessTrafficInfo> OpenFileLocationCommand { get; }
+        public RelayCommand<ProcessTrafficInfo> CopyExecutablePathCommand { get; }
         public RelayCommand<ProcessTrafficInfo> ToggleBlockCommand { get; }
 
         public MainViewModel()
@@ -112,6 +124,9 @@ namespace NetPulseShaper.UI.ViewModels
             ToggleInfoDialogCommand = new RelayCommand(() => IsInfoDialogOpen = !IsInfoDialogOpen);
             ResetDefaultsCommand = new RelayCommand(ResetAllRules);
             OpenGithubCommand = new RelayCommand(OpenGithub);
+            CopyDiagnosticsCommand = new RelayCommand(CopyDiagnostics);
+            OpenFileLocationCommand = new RelayCommand<ProcessTrafficInfo>(OpenFileLocation);
+            CopyExecutablePathCommand = new RelayCommand<ProcessTrafficInfo>(CopyExecutablePath);
             ToggleBlockCommand = new RelayCommand<ProcessTrafficInfo>(ToggleProcessBlock);
 
             LanguageManager.LanguageChanged += () =>
@@ -731,12 +746,66 @@ namespace NetPulseShaper.UI.ViewModels
 
         private void ResetAllRules()
         {
+            var confirm = MessageBox.Show(
+                "Remove all NetPulseShaper firewall block rules?\n\nThis will unblock every app currently blocked by NetPulseShaper.",
+                "Confirm Clear All Blocks",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+
+            if (confirm != MessageBoxResult.Yes) return;
+
             WindowsFirewallService.ClearAllBlocks();
             IsBlockAllActive = false;
             foreach (var p in DisplayProcesses)
             {
                 p.IsBlocked = false;
             }
+            StatusMessage = "All NetPulseShaper firewall rules cleared.";
+        }
+
+        private void CopyDiagnostics()
+        {
+            try
+            {
+                int blockedCount = DisplayProcesses.Count(p => p.IsBlocked);
+                string diag =
+                    $"NetPulseShaper {AppVersionFull}\n" +
+                    $"OS: {Environment.OSVersion}\n" +
+                    $"64-bit Process: {Environment.Is64BitProcess}\n" +
+                    $"WinDivert Active: {_shaperService.IsRunning}\n" +
+                    $"Monitoring: {_isMonitoring}\n" +
+                    $"Tracked Apps: {DisplayProcesses.Count}\n" +
+                    $"Blocked Apps: {blockedCount}\n" +
+                    $"Total Speed: ↓ {TotalDownloadSpeedDisplay} | ↑ {TotalUploadSpeedDisplay}";
+
+                Clipboard.SetText(diag);
+                StatusMessage = "Diagnostics copied to clipboard.";
+            }
+            catch { }
+        }
+
+        private static void OpenFileLocation(ProcessTrafficInfo? info)
+        {
+            if (info == null || string.IsNullOrWhiteSpace(info.ExecutablePath) || !File.Exists(info.ExecutablePath))
+                return;
+
+            try
+            {
+                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{info.ExecutablePath}\"") { UseShellExecute = true });
+            }
+            catch { }
+        }
+
+        private static void CopyExecutablePath(ProcessTrafficInfo? info)
+        {
+            if (info == null || string.IsNullOrWhiteSpace(info.ExecutablePath))
+                return;
+
+            try
+            {
+                Clipboard.SetText(info.ExecutablePath);
+            }
+            catch { }
         }
 
         private void OpenGithub()

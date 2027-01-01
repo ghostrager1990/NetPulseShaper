@@ -335,6 +335,23 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" Margin="8,6" ToolTip="{Binding ExecutablePath}">
+                                                <StackPanel.ContextMenu>
+                                                    <ContextMenu>
+                                                        <MenuItem Header="{Binding BlockButtonText}"
+                                                                  Command="{Binding PlacementTarget.Tag.ToggleBlockCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                                  CommandParameter="{Binding}" />
+                                                        <Separator />
+                                                        <MenuItem Header="Open File Location"
+                                                                  Command="{Binding PlacementTarget.Tag.OpenFileLocationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                                  CommandParameter="{Binding}" />
+                                                        <MenuItem Header="Copy Executable Path"
+                                                                  Command="{Binding PlacementTarget.Tag.CopyExecutablePathCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                                  CommandParameter="{Binding}" />
+                                                    </ContextMenu>
+                                                </StackPanel.ContextMenu>
+                                                <StackPanel.Tag>
+                                                    <Binding Path="DataContext" RelativeSource="{RelativeSource AncestorType=DataGrid}" />
+                                                </StackPanel.Tag>
                                                 <Image Source="{Binding AppIcon}" Width="26" Height="26" Margin="0,0,12,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="LowQuality"/>
                                                 <TextBlock Text="{Binding ProcessName}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="#F0F4FF"/>
                                             </StackPanel>
@@ -635,7 +652,7 @@
 
                         <!-- Header -->
                         <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                            <TextBlock Text="NetPulseShaper" FontSize="22" FontWeight="Bold" Foreground="#F0F4FF"/>
+                            <TextBlock Text="{Binding InfoHeaderTitle}" FontSize="22" FontWeight="Bold" Foreground="#F0F4FF"/>
                             <TextBlock Text="Open-Source Windows Network Monitor &amp; Application Firewall" FontSize="11" Foreground="#8FA0BA" Margin="0,2,0,0"/>
                         </StackPanel>
 
@@ -694,6 +711,7 @@
 
                         <!-- Action Buttons -->
                         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                            <ui:Button Content="Copy Diagnostics" Command="{Binding CopyDiagnosticsCommand}" Appearance="Secondary" Foreground="#F0F4FF" Margin="0,0,10,0" Padding="14,6"/>
                             <ui:Button Content="GitHub Profile" Command="{Binding OpenGithubCommand}" Appearance="Secondary" Foreground="#F0F4FF" Margin="0,0,10,0" Padding="14,6"/>
                             <ui:Button Content="Close" Command="{Binding ToggleInfoDialogCommand}" Appearance="Primary" Padding="18,6"/>
                         </StackPanel>
