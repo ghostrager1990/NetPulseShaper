@@ -22,19 +22,12 @@ namespace NetPulseShaper.Core
         NoChecksum = 8
     }
 
-    [StructLayout(LayoutKind.Sequential)]
+    [StructLayout(LayoutKind.Sequential, Size = 80)]
     public struct WinDivertAddress
     {
         public long Timestamp;
-        public uint Layer;
-        public uint Event;
-        public uint Flags;
-        public byte Direction;
-        public byte Looped;
-        public byte Impostor;
-        public byte Pseudo;
-        public byte Reserved1;
-        public byte Reserved2;
+        public uint LayerAndFlags;
+        public uint Reserved1;
         public uint IfIdx;
         public uint SubIfIdx;
     }

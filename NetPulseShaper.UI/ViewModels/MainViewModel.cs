@@ -156,7 +156,10 @@ namespace NetPulseShaper.UI.ViewModels
             {
                 _shaperService.Start();
             }
-            catch { }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Sniffer unavailable: {ex.Message}";
+            }
 
             _telemetryTimer.Interval = TimeSpan.FromSeconds(1);
             _telemetryTimer.Tick += OnTelemetryTick;
@@ -713,7 +716,15 @@ namespace NetPulseShaper.UI.ViewModels
             IsMonitoring = !IsMonitoring;
             if (IsMonitoring)
             {
-                try { _shaperService.Start(); } catch { }
+                try
+                {
+                    _shaperService.Start();
+                    StatusMessage = "Ready • Passive Packet Sniffer Active";
+                }
+                catch (Exception ex)
+                {
+                    StatusMessage = $"Sniffer unavailable: {ex.Message}";
+                }
             }
             else
             {
@@ -773,6 +784,7 @@ namespace NetPulseShaper.UI.ViewModels
                     $"OS: {Environment.OSVersion}\n" +
                     $"64-bit Process: {Environment.Is64BitProcess}\n" +
                     $"WinDivert Active: {_shaperService.IsRunning}\n" +
+                    (string.IsNullOrEmpty(_shaperService.LastError) ? string.Empty : $"WinDivert Error: {_shaperService.LastError}\n") +
                     $"Monitoring: {_isMonitoring}\n" +
                     $"Tracked Apps: {DisplayProcesses.Count}\n" +
                     $"Blocked Apps: {blockedCount}\n" +

@@ -25,10 +25,20 @@ namespace NetPulseShaper.Core
         public ConcurrentDictionary<string, long> CumulativeUpBytes { get; } = new(StringComparer.OrdinalIgnoreCase);
 
         public bool IsRunning => _sniffHandle != IntPtr.Zero && _sniffHandle != new IntPtr(-1);
+        public string LastError { get; private set; } = string.Empty;
 
         public void Start()
         {
             if (IsRunning) return;
+            LastError = string.Empty;
+
+            string baseDir = AppContext.BaseDirectory;
+            if (!File.Exists(Path.Combine(baseDir, "WinDivert.dll")) ||
+                !File.Exists(Path.Combine(baseDir, "WinDivert64.sys")))
+            {
+                LastError = "WinDivert.dll / WinDivert64.sys not found beside NetPulseShaper.exe. Extract all 3 files from the zip.";
+                throw new FileNotFoundException(LastError);
+            }
 
             // Open WinDivert purely in 100% passive Sniff Mode (WINDIVERT_FLAG_SNIFF = 1)
             // It never intercepts, drops, or alters live OS packets.
@@ -38,7 +48,8 @@ namespace NetPulseShaper.Core
             if (_sniffHandle == new IntPtr(-1) || _sniffHandle == IntPtr.Zero)
             {
                 int error = Marshal.GetLastWin32Error();
-                throw new InvalidOperationException($"WinDivertOpen failed with error code: {error}. Run as Administrator.");
+                LastError = $"WinDivertOpen failed (Win32 error {error}). Run as Administrator and ensure WinDivert64.sys is not blocked.";
+                throw new InvalidOperationException(LastError);
             }
 
             _cts = new CancellationTokenSource();
