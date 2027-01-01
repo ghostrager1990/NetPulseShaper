@@ -58,8 +58,8 @@ Grab the latest release from **[Releases](https://github.com/ghostrager1990/NetP
 
 | Package | Best For |
 | :--- | :--- |
-| **`NetPulseShaper-v1.2.4-win-x64.zip`** | Standalone 3-file package — **no `.NET 10` runtime required** |
-| **`NetPulseShaper-v1.2.4-win-x64-slim.zip`** | Compact build for systems that already have **.NET 10 Desktop Runtime** |
+| **`NetPulseShaper-v1.2.5-win-x64.zip`** | Standalone 3-file package — **no `.NET 10` runtime required** |
+| **`NetPulseShaper-v1.2.5-win-x64-slim.zip`** | Compact build for systems that already have **.NET 10 Desktop Runtime** |
 
 Each zip contains just **3 clean files**: `NetPulseShaper.exe`, `WinDivert.dll`, and `WinDivert64.sys`.
 

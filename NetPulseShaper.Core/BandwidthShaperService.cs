@@ -337,6 +337,7 @@ namespace NetPulseShaper.Core
         public void Dispose()
         {
             Stop();
+            TryDeleteStaleWinDivertService();
             GC.SuppressFinalize(this);
         }
     }
