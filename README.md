@@ -69,6 +69,9 @@ Each zip contains just **3 clean files**: `NetPulseShaper.exe`, `WinDivert.dll`,
 > [!NOTE]
 > Keep `WinDivert.dll` and `WinDivert64.sys` in the same folder as `NetPulseShaper.exe`—Windows loads the `.sys` driver directly from disk.
 
+> [!NOTE]
+> **Windows SmartScreen / Antivirus warning?** Because this is a free, open-source solo project without a paid Authenticode certificate—and bundles the legitimate **WinDivert** kernel packet driver—Windows or AV tools may flag it on first launch. Click **More info → Run anyway** (or whitelist the folder). Every release zip is built transparently from this source code by GitHub Actions, and you can scan any file on [VirusTotal](https://www.virustotal.com/) or build from source yourself.
+
 ---
 
 ## 🛠️ Building from Source
