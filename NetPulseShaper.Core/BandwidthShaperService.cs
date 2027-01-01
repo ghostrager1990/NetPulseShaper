@@ -33,12 +33,21 @@ namespace NetPulseShaper.Core
             LastError = string.Empty;
 
             string baseDir = AppContext.BaseDirectory;
-            if (!File.Exists(Path.Combine(baseDir, "WinDivert.dll")) ||
-                !File.Exists(Path.Combine(baseDir, "WinDivert64.sys")))
+            string dllPath = Path.Combine(baseDir, "WinDivert.dll");
+            string sysPath = Path.Combine(baseDir, "WinDivert64.sys");
+            if (!File.Exists(dllPath) || !File.Exists(sysPath))
             {
                 LastError = "WinDivert.dll / WinDivert64.sys not found beside NetPulseShaper.exe. Extract all 3 files from the zip.";
                 throw new FileNotFoundException(LastError);
             }
+
+            // Ensure WinDivert.dll is loaded from AppContext.BaseDirectory right beside WinDivert64.sys
+            // (never from a temp single-file extraction folder where WinDivert64.sys is missing).
+            try
+            {
+                NativeLibrary.TryLoad(dllPath, out _);
+            }
+            catch { }
 
             // Open WinDivert purely in 100% passive Sniff Mode (WINDIVERT_FLAG_SNIFF = 1)
             // It never intercepts, drops, or alters live OS packets.

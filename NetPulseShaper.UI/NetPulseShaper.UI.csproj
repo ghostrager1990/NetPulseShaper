@@ -16,7 +16,7 @@
 		<ApplicationIcon>Assets\app_icon.ico</ApplicationIcon>
 		<Authors>Stanorius</Authors>
 		<Product>NetPulseShaper</Product>
-		<Version>1.2.1</Version>
+		<Version>1.2.2</Version>
 		<NuGetAudit>false</NuGetAudit>
 		<NoWarn>$(NoWarn);NU1701;NU1900</NoWarn>
 	</PropertyGroup>
@@ -51,9 +51,11 @@
 	<ItemGroup>
 		<None Update="WinDivert64.sys">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
 		</None>
 		<None Update="WinDivert.dll">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
 		</None>
 	</ItemGroup>
 
