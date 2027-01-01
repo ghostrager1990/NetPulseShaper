@@ -26,12 +26,13 @@ namespace NetPulseShaper.UI.Services
         // Default Origin Coordinates (auto-detected once on first online lookup)
         private static double _localLat = 12.9716;
         private static double _localLon = 77.5946;
-        private static bool _originResolved;
+        private static int _originResolveStarted;
+        private const int MaxCacheEntries = 500;
 
         private static async Task EnsureOriginResolvedAsync()
         {
-            if (_originResolved) return;
-            _originResolved = true;
+            if (System.Threading.Interlocked.CompareExchange(ref _originResolveStarted, 1, 0) != 0)
+                return;
 
             try
             {
@@ -148,6 +149,11 @@ namespace NetPulseShaper.UI.Services
                 route.Organization = fallback.Organization;
                 route.TotalLatencyMs = fallback.TotalLatencyMs;
                 route.Hops = fallback.Hops;
+            }
+
+            if (Cache.Count >= MaxCacheEntries)
+            {
+                Cache.Clear();
             }
 
             Cache[targetIp] = route;

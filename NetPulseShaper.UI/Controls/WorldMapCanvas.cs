@@ -13,6 +13,27 @@ namespace NetPulseShaper.UI.Controls
     public class WorldMapCanvas : Canvas
     {
         private static readonly List<List<Point>> LandPolygons = new();
+        private static readonly SolidColorBrush BgBrush = CreateFrozenBrush(0xFF, 0x0A, 0x0E, 0x18);
+        private static readonly Pen GridPen = CreateFrozenPen(0x14, 0x35, 0x4B, 0x70, 1.0);
+        private static readonly SolidColorBrush LandBrush = CreateFrozenBrush(0x37, 0x24, 0x33, 0x4A);
+        private static readonly Pen LandPen = CreateFrozenPen(0x78, 0x3B, 0x52, 0x78, 1.0);
+        private static readonly Pen GlowPen = CreateFrozenPen(0x28, 0x00, 0xD2, 0xFF, 4.5);
+        private static readonly SolidColorBrush LabelBgBrush = CreateFrozenBrush(0xDC, 0x0F, 0x14, 0x22);
+        private static readonly Typeface LabelTypeface = new(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+
+        private static SolidColorBrush CreateFrozenBrush(byte a, byte r, byte g, byte b)
+        {
+            var brush = new SolidColorBrush(Color.FromArgb(a, r, g, b));
+            brush.Freeze();
+            return brush;
+        }
+
+        private static Pen CreateFrozenPen(byte a, byte r, byte g, byte b, double thickness)
+        {
+            var pen = new Pen(CreateFrozenBrush(a, r, g, b), thickness);
+            pen.Freeze();
+            return pen;
+        }
 
         static WorldMapCanvas()
         {
@@ -112,26 +133,18 @@ namespace NetPulseShaper.UI.Controls
             double h = ActualHeight;
             if (w <= 0 || h <= 0) return;
 
-            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x0A, 0x0E, 0x18)), null, new Rect(0, 0, w, h));
-
-            var gridPen = new Pen(new SolidColorBrush(Color.FromArgb(20, 0x35, 0x4B, 0x70)), 1.0);
-            gridPen.Freeze();
+            dc.DrawRectangle(BgBrush, null, new Rect(0, 0, w, h));
 
             for (int lon = -180; lon <= 180; lon += 60)
             {
                 double x = GeoToCanvas(0, lon, w, h).X;
-                dc.DrawLine(gridPen, new Point(x, 0), new Point(x, h));
+                dc.DrawLine(GridPen, new Point(x, 0), new Point(x, h));
             }
             for (int lat = -60; lat <= 60; lat += 30)
             {
                 double y = GeoToCanvas(lat, 0, w, h).Y;
-                dc.DrawLine(gridPen, new Point(0, y), new Point(w, y));
+                dc.DrawLine(GridPen, new Point(0, y), new Point(w, y));
             }
-
-            var landBrush = new SolidColorBrush(Color.FromArgb(55, 0x24, 0x33, 0x4A));
-            var landPen = new Pen(new SolidColorBrush(Color.FromArgb(120, 0x3B, 0x52, 0x78)), 1.0);
-            landBrush.Freeze();
-            landPen.Freeze();
 
             foreach (var ring in LandPolygons)
             {
@@ -147,7 +160,7 @@ namespace NetPulseShaper.UI.Controls
                     }
                 }
                 geom.Freeze();
-                dc.DrawGeometry(landBrush, landPen, geom);
+                dc.DrawGeometry(LandBrush, LandPen, geom);
             }
 
             if (RouteData?.Hops == null || RouteData.Hops.Count < 2) return;
@@ -158,9 +171,7 @@ namespace NetPulseShaper.UI.Controls
                 points.Add(GeoToCanvas(hop.Latitude, hop.Longitude, w, h));
             }
 
-            var penGlow = new Pen(new SolidColorBrush(Color.FromArgb(40, 0x00, 0xD2, 0xFF)), 4.5);
             var penRoute = new Pen(AccentBrush, 1.8) { DashStyle = new DashStyle(new double[] { 4, 3 }, 0) };
-            penGlow.Freeze();
             penRoute.Freeze();
 
             for (int i = 0; i < points.Count - 1; i++)
@@ -178,7 +189,7 @@ namespace NetPulseShaper.UI.Controls
                 geom.Figures.Add(fig);
                 geom.Freeze();
 
-                dc.DrawGeometry(null, penGlow, geom);
+                dc.DrawGeometry(null, GlowPen, geom);
                 dc.DrawGeometry(null, penRoute, geom);
             }
 
@@ -204,13 +215,13 @@ namespace NetPulseShaper.UI.Controls
                     labelText,
                     CultureInfo.InvariantCulture,
                     FlowDirection.LeftToRight,
-                    new Typeface(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal),
+                    LabelTypeface,
                     10.0,
                     Brushes.White,
                     VisualTreeHelper.GetDpi(this).PixelsPerDip);
 
                 var labelRect = new Rect(pt.X - (formattedText.Width / 2) - 5, pt.Y - 22, formattedText.Width + 10, formattedText.Height + 2);
-                dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(220, 0x0F, 0x14, 0x22)), new Pen(pinBrush, 0.8), labelRect, 3, 3);
+                dc.DrawRoundedRectangle(LabelBgBrush, new Pen(pinBrush, 0.8), labelRect, 3, 3);
                 dc.DrawText(formattedText, new Point(pt.X - (formattedText.Width / 2), pt.Y - 21));
             }
         }

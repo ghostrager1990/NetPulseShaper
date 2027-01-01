@@ -13,6 +13,11 @@ namespace NetPulseShaper.Core
 {
     public class BandwidthShaperService : IDisposable
     {
+        private const int ERROR_FILE_NOT_FOUND = 2;
+        private const int ERROR_INVALID_HANDLE = 6;
+        private const int ERROR_OPERATION_ABORTED = 995;
+
+        private readonly object _lifecycleLock = new();
         private IntPtr _sniffHandle = IntPtr.Zero;
         private CancellationTokenSource? _cts;
         private Task? _portTrackerTask;
@@ -29,80 +34,99 @@ namespace NetPulseShaper.Core
 
         public void Start()
         {
-            if (IsRunning) return;
-            LastError = string.Empty;
-
-            string baseDir = AppContext.BaseDirectory;
-            string dllPath = Path.Combine(baseDir, "WinDivert.dll");
-            string sysPath = Path.Combine(baseDir, "WinDivert64.sys");
-            if (!File.Exists(dllPath) || !File.Exists(sysPath))
+            lock (_lifecycleLock)
             {
-                LastError = "WinDivert.dll / WinDivert64.sys not found beside NetPulseShaper.exe. Extract all 3 files from the zip.";
-                throw new FileNotFoundException(LastError);
-            }
+                if (IsRunning) return;
+                LastError = string.Empty;
 
-            // Ensure WinDivert.dll is loaded from AppContext.BaseDirectory right beside WinDivert64.sys
-            // (never from a temp single-file extraction folder where WinDivert64.sys is missing).
-            try
-            {
-                NativeLibrary.TryLoad(dllPath, out _);
-            }
-            catch { }
-
-            // Open WinDivert purely in 100% passive Sniff Mode (WINDIVERT_FLAG_SNIFF = 1)
-            // It never intercepts, drops, or alters live OS packets.
-            const ulong flagSniff = 1;
-            _sniffHandle = WinDivertNative.WinDivertOpen("true and !loopback", WinDivertLayer.Network, 0, flagSniff);
-
-            // Self-heal stale WinDivert service registration (e.g. after moving the folder or upgrading from an older build)
-            if (_sniffHandle == new IntPtr(-1) || _sniffHandle == IntPtr.Zero)
-            {
-                int firstError = Marshal.GetLastWin32Error();
-                if (firstError == 2) // ERROR_FILE_NOT_FOUND — stale BINARY_PATH_NAME in SCM
+                string baseDir = AppContext.BaseDirectory;
+                string dllPath = Path.Combine(baseDir, "WinDivert.dll");
+                string sysPath = Path.Combine(baseDir, "WinDivert64.sys");
+                if (!File.Exists(dllPath) || !File.Exists(sysPath))
                 {
-                    TryDeleteStaleWinDivertService();
-                    _sniffHandle = WinDivertNative.WinDivertOpen("true and !loopback", WinDivertLayer.Network, 0, flagSniff);
+                    LastError = "WinDivert.dll / WinDivert64.sys not found beside NetPulseShaper.exe. Extract all 3 files from the zip.";
+                    throw new FileNotFoundException(LastError);
                 }
+
+                // Ensure WinDivert.dll is loaded from AppContext.BaseDirectory right beside WinDivert64.sys
+                // (never from a temp single-file extraction folder where WinDivert64.sys is missing).
+                try
+                {
+                    NativeLibrary.TryLoad(dllPath, out _);
+                }
+                catch { }
+
+                // Open WinDivert purely in 100% passive Sniff Mode (WINDIVERT_FLAG_SNIFF = 1)
+                // It never intercepts, drops, or alters live OS packets.
+                const ulong flagSniff = 1;
+                _sniffHandle = WinDivertNative.WinDivertOpen("true and !loopback", WinDivertLayer.Network, 0, flagSniff);
+
+                // Self-heal stale WinDivert service registration (e.g. after moving the folder or upgrading from an older build)
+                if (_sniffHandle == new IntPtr(-1) || _sniffHandle == IntPtr.Zero)
+                {
+                    int firstError = Marshal.GetLastWin32Error();
+                    if (firstError == ERROR_FILE_NOT_FOUND)
+                    {
+                        TryDeleteStaleWinDivertService();
+                        _sniffHandle = WinDivertNative.WinDivertOpen("true and !loopback", WinDivertLayer.Network, 0, flagSniff);
+                    }
+                }
+
+                if (_sniffHandle == new IntPtr(-1) || _sniffHandle == IntPtr.Zero)
+                {
+                    int error = Marshal.GetLastWin32Error();
+                    _sniffHandle = IntPtr.Zero;
+                    LastError = $"WinDivertOpen failed (Win32 error {error}). Run as Administrator and ensure WinDivert64.sys is not blocked.";
+                    throw new InvalidOperationException(LastError);
+                }
+
+                _cts?.Dispose();
+                _cts = new CancellationTokenSource();
+
+                CancellationToken token = _cts.Token;
+                _portTrackerTask = Task.Run(() => PortTrackingLoop(token));
+
+                _snifferThread = new Thread(() => SniffLoop(token))
+                {
+                    IsBackground = true,
+                    Priority = ThreadPriority.BelowNormal,
+                    Name = "NetPulseShaper.Sniffer"
+                };
+                _snifferThread.Start();
             }
-
-            if (_sniffHandle == new IntPtr(-1) || _sniffHandle == IntPtr.Zero)
-            {
-                int error = Marshal.GetLastWin32Error();
-                LastError = $"WinDivertOpen failed (Win32 error {error}). Run as Administrator and ensure WinDivert64.sys is not blocked.";
-                throw new InvalidOperationException(LastError);
-            }
-
-            _cts = new CancellationTokenSource();
-
-            _portTrackerTask = Task.Run(() => PortTrackingLoop(_cts.Token));
-
-            _snifferThread = new Thread(() => SniffLoop(_cts.Token))
-            {
-                IsBackground = true,
-                Priority = ThreadPriority.BelowNormal,
-                Name = "NetPulseShaper.Sniffer"
-            };
-            _snifferThread.Start();
         }
 
         public void Stop()
         {
-            try
+            Thread? threadToJoin;
+            CancellationTokenSource? ctsToCancel;
+
+            lock (_lifecycleLock)
             {
-                _cts?.Cancel();
+                ctsToCancel = _cts;
+                _cts = null;
+                threadToJoin = _snifferThread;
+                _snifferThread = null;
+
+                try { ctsToCancel?.Cancel(); } catch { }
 
                 IntPtr handle = Interlocked.Exchange(ref _sniffHandle, IntPtr.Zero);
                 if (handle != IntPtr.Zero && handle != new IntPtr(-1))
                 {
-                    WinDivertNative.WinDivertClose(handle);
+                    try { WinDivertNative.WinDivertClose(handle); } catch { }
                 }
+            }
 
-                if (_snifferThread != null && _snifferThread.IsAlive && _snifferThread != Thread.CurrentThread)
+            try
+            {
+                if (threadToJoin != null && threadToJoin.IsAlive && threadToJoin != Thread.CurrentThread)
                 {
-                    _snifferThread.Join(1000);
+                    threadToJoin.Join(1000);
                 }
             }
             catch { }
+
+            try { ctsToCancel?.Dispose(); } catch { }
         }
 
         private static void TryDeleteStaleWinDivertService()
@@ -220,6 +244,9 @@ namespace NetPulseShaper.Core
                 if (!WinDivertNative.WinDivertRecv(handle, packet, (uint)packet.Length, ref readLen, ref addr))
                 {
                     if (token.IsCancellationRequested) break;
+                    int err = Marshal.GetLastWin32Error();
+                    if (err == ERROR_INVALID_HANDLE || err == ERROR_OPERATION_ABORTED) break;
+                    Thread.Sleep(5);
                     continue;
                 }
 
@@ -310,7 +337,6 @@ namespace NetPulseShaper.Core
         public void Dispose()
         {
             Stop();
-            _cts?.Dispose();
             GC.SuppressFinalize(this);
         }
     }

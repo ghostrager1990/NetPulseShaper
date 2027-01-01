@@ -27,7 +27,7 @@ namespace NetPulseShaper.UI.ViewModels
         public string Code { get; set; } = string.Empty;
     }
 
-    public class MainViewModel : INotifyPropertyChanged
+    public class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         private static readonly string SettingsDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -818,6 +818,18 @@ namespace NetPulseShaper.UI.ViewModels
                 Clipboard.SetText(info.ExecutablePath);
             }
             catch { }
+        }
+
+        private bool _isDisposed;
+
+        public void Dispose()
+        {
+            if (_isDisposed) return;
+            _isDisposed = true;
+
+            try { _telemetryTimer.Stop(); } catch { }
+            try { _shaperService.Dispose(); } catch { }
+            GC.SuppressFinalize(this);
         }
 
         private void OpenGithub()
