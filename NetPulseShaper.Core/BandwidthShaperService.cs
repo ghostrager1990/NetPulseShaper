@@ -54,6 +54,17 @@ namespace NetPulseShaper.Core
             const ulong flagSniff = 1;
             _sniffHandle = WinDivertNative.WinDivertOpen("true and !loopback", WinDivertLayer.Network, 0, flagSniff);
 
+            // Self-heal stale WinDivert service registration (e.g. after moving the folder or upgrading from an older build)
+            if (_sniffHandle == new IntPtr(-1) || _sniffHandle == IntPtr.Zero)
+            {
+                int firstError = Marshal.GetLastWin32Error();
+                if (firstError == 2) // ERROR_FILE_NOT_FOUND — stale BINARY_PATH_NAME in SCM
+                {
+                    TryDeleteStaleWinDivertService();
+                    _sniffHandle = WinDivertNative.WinDivertOpen("true and !loopback", WinDivertLayer.Network, 0, flagSniff);
+                }
+            }
+
             if (_sniffHandle == new IntPtr(-1) || _sniffHandle == IntPtr.Zero)
             {
                 int error = Marshal.GetLastWin32Error();
@@ -90,6 +101,35 @@ namespace NetPulseShaper.Core
                 {
                     _snifferThread.Join(1000);
                 }
+            }
+            catch { }
+        }
+
+        private static void TryDeleteStaleWinDivertService()
+        {
+            try
+            {
+                using var stopProc = Process.Start(new ProcessStartInfo
+                {
+                    FileName = "sc.exe",
+                    Arguments = "stop WinDivert",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true
+                });
+                stopProc?.WaitForExit(3000);
+
+                using var deleteProc = Process.Start(new ProcessStartInfo
+                {
+                    FileName = "sc.exe",
+                    Arguments = "delete WinDivert",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true
+                });
+                deleteProc?.WaitForExit(3000);
             }
             catch { }
         }

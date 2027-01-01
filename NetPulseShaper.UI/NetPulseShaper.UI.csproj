@@ -16,7 +16,7 @@
 		<ApplicationIcon>Assets\app_icon.ico</ApplicationIcon>
 		<Authors>Stanorius</Authors>
 		<Product>NetPulseShaper</Product>
-		<Version>1.2.2</Version>
+		<Version>1.2.3</Version>
 		<NuGetAudit>false</NuGetAudit>
 		<NoWarn>$(NoWarn);NU1701;NU1900</NoWarn>
 	</PropertyGroup>
