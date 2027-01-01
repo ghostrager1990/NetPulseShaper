@@ -19,6 +19,7 @@ namespace NetPulseShaper.UI
         private const int WM_LBUTTONUP = 0x0202;
         private const int WM_RBUTTONUP = 0x0205;
         private const uint NIM_ADD = 0x00000000;
+        private const uint NIM_MODIFY = 0x00000001;
         private const uint NIM_DELETE = 0x00000002;
         private const uint NIF_MESSAGE = 0x00000001;
         private const uint NIF_ICON = 0x00000002;
@@ -76,6 +77,33 @@ namespace NetPulseShaper.UI
 
             LanguageManager.LanguageChanged += RefreshLocalizedHeaders;
             Loaded += (s, e) => RefreshLocalizedHeaders();
+            DataContextChanged += (s, e) => HookTrayTooltipUpdates();
+            HookTrayTooltipUpdates();
+        }
+
+        private void HookTrayTooltipUpdates()
+        {
+            if (DataContext is MainViewModel vm)
+            {
+                vm.PropertyChanged -= OnVmPropertyChangedForTray;
+                vm.PropertyChanged += OnVmPropertyChangedForTray;
+            }
+        }
+
+        private void OnVmPropertyChangedForTray(object? sender, PropertyChangedEventArgs e)
+        {
+            if (!_isTrayActive || sender is not MainViewModel vm) return;
+
+            if (e.PropertyName == nameof(MainViewModel.TotalDownloadSpeedDisplay) ||
+                e.PropertyName == nameof(MainViewModel.TotalUploadSpeedDisplay))
+            {
+                string tip = $"NetPulseShaper — ↓ {vm.TotalDownloadSpeedDisplay} | ↑ {vm.TotalUploadSpeedDisplay}";
+                if (tip.Length > 127) tip = tip[..127];
+
+                _notifyData.uFlags = NIF_TIP;
+                _notifyData.szTip = tip;
+                Shell_NotifyIcon(NIM_MODIFY, ref _notifyData);
+            }
         }
         
         private void InitNativeTray()

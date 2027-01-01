@@ -56,10 +56,12 @@ Ever wonder what's silently chewing through your bandwidth or pinging servers ac
 
 Grab the latest release from **[Releases](https://github.com/ghostrager1990/NetPulseShaper/releases)**:
 
-* **`NetPulseShaper-v1.1.0-win-x64.zip`** — clean **3-file package** (no `.NET 10` runtime required):
-  * `NetPulseShaper.exe` *(self-contained single-file app)*
-  * `WinDivert.dll` *(kept beside the exe)*
-  * `WinDivert64.sys` *(kernel driver kept beside the exe)*
+| Package | Best For |
+| :--- | :--- |
+| **`NetPulseShaper-v1.2.0-win-x64.zip`** | Standalone 3-file package — **no `.NET 10` runtime required** |
+| **`NetPulseShaper-v1.2.0-win-x64-slim.zip`** | Compact build for systems that already have **.NET 10 Desktop Runtime** |
+
+Each zip contains just **3 clean files**: `NetPulseShaper.exe`, `WinDivert.dll`, and `WinDivert64.sys`.
 
 1. Extract all **3 files** into the same folder.
 2. Run **`NetPulseShaper.exe`** (requests Administrator via manifest for WinDivert and Windows Firewall).

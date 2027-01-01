@@ -26,7 +26,7 @@ jobs:
       - name: Build (Release, x64)
         run: dotnet build NetPulseShaper.UI/NetPulseShaper.UI.csproj --configuration Release --no-restore -p:Platform=x64
 
-      - name: Publish single-file win-x64 (with WinDivert driver files)
+      - name: Publish single-file win-x64 (self-contained)
         run: |
           dotnet publish NetPulseShaper.UI/NetPulseShaper.UI.csproj `
             --configuration Release `
@@ -38,12 +38,30 @@ jobs:
             -p:IncludeNativeLibrariesForSelfExtract=true `
             -p:DebugType=none `
             --output ./publish/win-x64
-          # Ensure WinDivert kernel driver files stay beside the single-file exe
           Copy-Item NetPulseShaper.Core/WinDivert.dll ./publish/win-x64/ -Force
           Copy-Item NetPulseShaper.Core/WinDivert64.sys ./publish/win-x64/ -Force
 
-      - name: Upload build artifact
+      - name: Publish single-file win-x64 (slim, framework-dependent)
+        run: |
+          dotnet publish NetPulseShaper.UI/NetPulseShaper.UI.csproj `
+            --configuration Release `
+            --runtime win-x64 `
+            --self-contained false `
+            -p:Platform=x64 `
+            -p:PublishSingleFile=true `
+            -p:DebugType=none `
+            --output ./publish/win-x64-slim
+          Copy-Item NetPulseShaper.Core/WinDivert.dll ./publish/win-x64-slim/ -Force
+          Copy-Item NetPulseShaper.Core/WinDivert64.sys ./publish/win-x64-slim/ -Force
+
+      - name: Upload self-contained artifact
         uses: actions/upload-artifact@v4
         with:
           name: NetPulseShaper-win-x64
           path: ./publish/win-x64
+
+      - name: Upload slim artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NetPulseShaper-win-x64-slim
+          path: ./publish/win-x64-slim
