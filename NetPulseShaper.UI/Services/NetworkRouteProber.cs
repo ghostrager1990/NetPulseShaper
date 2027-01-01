@@ -23,9 +23,32 @@ namespace NetPulseShaper.UI.Services
 
         private static readonly ConcurrentDictionary<string, NetworkRouteInfo> Cache = new(StringComparer.OrdinalIgnoreCase);
 
-        // Local Bangalore Origin Coordinates (12.9716° N, 77.5946° E)
-        private const double LocalLat = 12.9716;
-        private const double LocalLon = 77.5946;
+        // Default Origin Coordinates (auto-detected once on first online lookup)
+        private static double _localLat = 12.9716;
+        private static double _localLon = 77.5946;
+        private static bool _originResolved;
+
+        private static async Task EnsureOriginResolvedAsync()
+        {
+            if (_originResolved) return;
+            _originResolved = true;
+
+            try
+            {
+                string json = await Http.GetStringAsync("https://ipwho.is/");
+                using var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+                if (root.TryGetProperty("success", out var success) && success.GetBoolean())
+                {
+                    _localLat = root.GetProperty("latitude").GetDouble();
+                    _localLon = root.GetProperty("longitude").GetDouble();
+                }
+            }
+            catch
+            {
+                // Keep fallback coordinates when offline
+            }
+        }
 
         public static async Task<NetworkRouteInfo> ProbeRouteAsync(string targetIp)
         {
@@ -38,6 +61,10 @@ namespace NetPulseShaper.UI.Services
             {
                 return cached;
             }
+
+            await EnsureOriginResolvedAsync();
+            double localLat = _localLat;
+            double localLon = _localLon;
 
             var route = new NetworkRouteInfo
             {
@@ -52,8 +79,8 @@ namespace NetPulseShaper.UI.Services
             {
                 HopNumber = 1,
                 Ip = "127.0.0.1",
-                Latitude = LocalLat,
-                Longitude = LocalLon,
+                Latitude = localLat,
+                Longitude = localLon,
                 City = "Local Host",
                 LatencyMs = 1
             });
@@ -85,8 +112,8 @@ namespace NetPulseShaper.UI.Services
                     route.Organization = string.IsNullOrWhiteSpace(org) ? $"{city}, {country}" : org;
 
                     // Hop 2: Regional Transit Gateway
-                    double midLat = (LocalLat + targetLat) / 2.0 + (targetLat > LocalLat ? -4.0 : 4.0);
-                    double midLon = (LocalLon + targetLon) / 2.0;
+                    double midLat = (localLat + targetLat) / 2.0 + (targetLat > localLat ? -4.0 : 4.0);
+                    double midLon = (localLon + targetLon) / 2.0;
 
                     route.Hops.Add(new RouteHop
                     {
@@ -155,8 +182,8 @@ namespace NetPulseShaper.UI.Services
                 TotalLatencyMs = latency,
                 Hops = new List<RouteHop>
                 {
-                    new() { HopNumber = 1, Ip = "127.0.0.1", Latitude = LocalLat, Longitude = LocalLon, City = "Local Host", LatencyMs = 1 },
-                    new() { HopNumber = 2, Ip = "Transit IX", Latitude = (LocalLat + selected.Lat) / 2.0, Longitude = (LocalLon + selected.Lon) / 2.0, City = "Transit Node", LatencyMs = latency / 2 },
+                    new() { HopNumber = 1, Ip = "127.0.0.1", Latitude = _localLat, Longitude = _localLon, City = "Local Host", LatencyMs = 1 },
+                    new() { HopNumber = 2, Ip = "Transit IX", Latitude = (_localLat + selected.Lat) / 2.0, Longitude = (_localLon + selected.Lon) / 2.0, City = "Transit Node", LatencyMs = latency / 2 },
                     new() { HopNumber = 3, Ip = ip, Latitude = selected.Lat, Longitude = selected.Lon, City = selected.City, LatencyMs = latency }
                 }
             };
@@ -177,7 +204,7 @@ namespace NetPulseShaper.UI.Services
             }
             catch { }
 
-            double distanceKm = CalculateHaversineDistance(LocalLat, LocalLon, targetLat, targetLon);
+            double distanceKm = CalculateHaversineDistance(_localLat, _localLon, targetLat, targetLon);
             int estimated = (int)(15.0 + (distanceKm * 0.012) + (Random.Shared.NextDouble() * 5.0));
             return Math.Clamp(estimated, 8, 320);
         }
