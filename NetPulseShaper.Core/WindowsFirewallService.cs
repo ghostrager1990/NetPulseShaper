@@ -19,12 +19,12 @@ namespace NetPulseShaper.Core.Services
             if (isBlocked)
             {
                 // Remove any existing rule with this name first to prevent duplicates
-                RunNetsh($"advfirewall firewall delete rule name=\"{fullRuleName}\"");
-                RunNetsh($"advfirewall firewall add rule name=\"{fullRuleName}\" dir=out action=block program=\"{appPath}\" enable=yes");
+                RunProcess("netsh.exe", $"advfirewall firewall delete rule name=\"{fullRuleName}\"");
+                RunProcess("netsh.exe", $"advfirewall firewall add rule name=\"{fullRuleName}\" dir=out action=block program=\"{appPath}\" enable=yes");
             }
             else
             {
-                RunNetsh($"advfirewall firewall delete rule name=\"{fullRuleName}\"");
+                RunProcess("netsh.exe", $"advfirewall firewall delete rule name=\"{fullRuleName}\"");
             }
         }
 
@@ -37,7 +37,11 @@ namespace NetPulseShaper.Core.Services
         {
             try
             {
-                RunNetsh($"advfirewall firewall delete rule name=\"{RulePrefix}*\"");
+                // netsh does not support wildcards in name=; use PowerShell NetSecurity instead.
+                RunProcess(
+                    "powershell.exe",
+                    $"-NoProfile -NonInteractive -WindowStyle Hidden -Command \"Remove-NetFirewallRule -DisplayName '{RulePrefix}*' -ErrorAction SilentlyContinue\"",
+                    timeoutMs: 8000);
             }
             catch (Exception ex)
             {
@@ -45,7 +49,7 @@ namespace NetPulseShaper.Core.Services
             }
         }
 
-        private static void RunNetsh(string arguments)
+        private static void RunProcess(string fileName, string arguments, int timeoutMs = 4000)
         {
             try
             {
@@ -53,19 +57,18 @@ namespace NetPulseShaper.Core.Services
                 {
                     StartInfo = new ProcessStartInfo
                     {
-                        FileName = "netsh.exe",
+                        FileName = fileName,
                         Arguments = arguments,
                         CreateNoWindow = true,
-                        UseShellExecute = false,
-                        Verb = "runas"
+                        UseShellExecute = false
                     }
                 };
                 proc.Start();
-                proc.WaitForExit(3000);
+                proc.WaitForExit(timeoutMs);
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Netsh command failed: {ex.Message}");
+                Debug.WriteLine($"Process '{fileName}' failed: {ex.Message}");
             }
         }
     }

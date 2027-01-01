@@ -117,9 +117,15 @@ namespace NetPulseShaper.Core
             WinDivertAddress addr = new();
             uint readLen = 0;
 
-            while (!token.IsCancellationRequested && _sniffHandle != IntPtr.Zero)
+            while (!token.IsCancellationRequested)
             {
-                if (!WinDivertNative.WinDivertRecv(_sniffHandle, packet, (uint)packet.Length, ref readLen, ref addr))
+                IntPtr handle = _sniffHandle;
+                if (handle == IntPtr.Zero || handle == new IntPtr(-1))
+                {
+                    break;
+                }
+
+                if (!WinDivertNative.WinDivertRecv(handle, packet, (uint)packet.Length, ref readLen, ref addr))
                 {
                     if (token.IsCancellationRequested) break;
                     continue;

@@ -13,6 +13,7 @@ namespace NetPulseShaper.UI
     {
         private const string AppMutexName = "Global\\NetPulseShaper_SingleInstance_Mutex";
         private static Mutex? _mutex;
+        private static bool _ownsMutex;
 
         [DllImport("user32.dll")]
         private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
@@ -25,6 +26,7 @@ namespace NetPulseShaper.UI
         protected override void OnStartup(StartupEventArgs e)
         {
             _mutex = new Mutex(true, AppMutexName, out bool isNewInstance);
+            _ownsMutex = isNewInstance;
 
             if (!isNewInstance)
             {
@@ -83,8 +85,13 @@ namespace NetPulseShaper.UI
         {
             if (_mutex != null)
             {
-                _mutex.ReleaseMutex();
+                if (_ownsMutex)
+                {
+                    try { _mutex.ReleaseMutex(); } catch (ApplicationException) { }
+                    _ownsMutex = false;
+                }
                 _mutex.Dispose();
+                _mutex = null;
             }
             base.OnExit(e);
         }

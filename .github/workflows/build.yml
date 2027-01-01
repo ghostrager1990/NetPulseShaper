@@ -1,0 +1,43 @@
+name: Build & Verify
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore NetPulseShaper.UI/NetPulseShaper.UI.csproj
+
+      - name: Build (Release, x64)
+        run: dotnet build NetPulseShaper.UI/NetPulseShaper.UI.csproj --configuration Release --no-restore -p:Platform=x64
+
+      - name: Publish win-x64 (self-contained)
+        run: >
+          dotnet publish NetPulseShaper.UI/NetPulseShaper.UI.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:Platform=x64
+          -p:PublishSingleFile=false
+          --output ./publish/win-x64
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NetPulseShaper-win-x64
+          path: ./publish/win-x64
