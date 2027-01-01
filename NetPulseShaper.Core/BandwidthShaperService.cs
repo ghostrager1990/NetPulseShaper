@@ -16,8 +16,10 @@ namespace NetPulseShaper.Core
         private IntPtr _sniffHandle = IntPtr.Zero;
         private CancellationTokenSource? _cts;
         private Task? _portTrackerTask;
+        private Thread? _snifferThread;
 
         private volatile Dictionary<ushort, string> _portToAppCache = new();
+        private readonly Dictionary<uint, string> _pidToExeCache = new();
 
         public ConcurrentDictionary<string, long> CumulativeDownBytes { get; } = new(StringComparer.OrdinalIgnoreCase);
         public ConcurrentDictionary<string, long> CumulativeUpBytes { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -43,13 +45,13 @@ namespace NetPulseShaper.Core
 
             _portTrackerTask = Task.Run(() => PortTrackingLoop(_cts.Token));
 
-            var snifferThread = new Thread(() => SniffLoop(_cts.Token))
+            _snifferThread = new Thread(() => SniffLoop(_cts.Token))
             {
                 IsBackground = true,
                 Priority = ThreadPriority.BelowNormal,
                 Name = "NetPulseShaper.Sniffer"
             };
-            snifferThread.Start();
+            _snifferThread.Start();
         }
 
         public void Stop()
@@ -57,10 +59,16 @@ namespace NetPulseShaper.Core
             try
             {
                 _cts?.Cancel();
-                if (_sniffHandle != IntPtr.Zero && _sniffHandle != new IntPtr(-1))
+
+                IntPtr handle = Interlocked.Exchange(ref _sniffHandle, IntPtr.Zero);
+                if (handle != IntPtr.Zero && handle != new IntPtr(-1))
                 {
-                    WinDivertNative.WinDivertClose(_sniffHandle);
-                    _sniffHandle = IntPtr.Zero;
+                    WinDivertNative.WinDivertClose(handle);
+                }
+
+                if (_snifferThread != null && _snifferThread.IsAlive && _snifferThread != Thread.CurrentThread)
+                {
+                    _snifferThread.Join(1000);
                 }
             }
             catch { }
@@ -78,26 +86,38 @@ namespace NetPulseShaper.Core
                 try
                 {
                     var portToPid = ExtendedTcpTable.GetActivePortToPidMap();
-                    var pids = portToPid.Values.Distinct().Where(p => p > 0).ToList();
+                    var activePids = new HashSet<uint>(portToPid.Values);
 
-                    var pidToExe = new Dictionary<uint, string>();
-                    foreach (var pid in pids)
+                    // Prune exited PIDs so cache stays bounded
+                    if (_pidToExeCache.Count > 256)
                     {
-                        try
+                        var stalePids = _pidToExeCache.Keys.Where(pid => !activePids.Contains(pid)).ToList();
+                        foreach (var stale in stalePids)
                         {
-                            using var proc = Process.GetProcessById((int)pid);
-                            pidToExe[pid] = NormalizeName(proc.ProcessName);
-                        }
-                        catch
-                        {
-                            pidToExe[pid] = string.Empty;
+                            _pidToExeCache.Remove(stale);
                         }
                     }
 
-                    var newMap = new Dictionary<ushort, string>();
+                    // Resolve only newly seen PIDs instead of opening handles for every process every tick
+                    foreach (var pid in activePids)
+                    {
+                        if (pid == 0 || _pidToExeCache.ContainsKey(pid)) continue;
+
+                        try
+                        {
+                            using var proc = Process.GetProcessById((int)pid);
+                            _pidToExeCache[pid] = NormalizeName(proc.ProcessName);
+                        }
+                        catch
+                        {
+                            _pidToExeCache[pid] = string.Empty;
+                        }
+                    }
+
+                    var newMap = new Dictionary<ushort, string>(portToPid.Count);
                     foreach (var kvp in portToPid)
                     {
-                        if (pidToExe.TryGetValue(kvp.Value, out var exe) && !string.IsNullOrEmpty(exe))
+                        if (_pidToExeCache.TryGetValue(kvp.Value, out var exe) && !string.IsNullOrEmpty(exe))
                         {
                             newMap[(ushort)kvp.Key] = exe;
                         }
@@ -107,7 +127,14 @@ namespace NetPulseShaper.Core
                 }
                 catch { }
 
-                Thread.Sleep(250);
+                try
+                {
+                    if (token.WaitHandle.WaitOne(500)) break;
+                }
+                catch
+                {
+                    break;
+                }
             }
         }
 
@@ -116,6 +143,11 @@ namespace NetPulseShaper.Core
             byte[] packet = new byte[65535];
             WinDivertAddress addr = new();
             uint readLen = 0;
+
+            // Batch packet byte counters locally to eliminate ConcurrentDictionary contention on the hot path
+            var pendingDown = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+            var pendingUp = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+            long lastFlushTick = Environment.TickCount64;
 
             while (!token.IsCancellationRequested)
             {
@@ -138,15 +170,45 @@ namespace NetPulseShaper.Core
                     // Outbound / Upload
                     if (portMap.TryGetValue(srcPort, out var outApp) && !string.IsNullOrEmpty(outApp))
                     {
-                        CumulativeUpBytes.AddOrUpdate(outApp, readLen, (_, old) => old + readLen);
+                        pendingUp[outApp] = pendingUp.TryGetValue(outApp, out long curUp) ? curUp + readLen : readLen;
                     }
 
                     // Inbound / Download
                     if (portMap.TryGetValue(dstPort, out var inApp) && !string.IsNullOrEmpty(inApp))
                     {
-                        CumulativeDownBytes.AddOrUpdate(inApp, readLen, (_, old) => old + readLen);
+                        pendingDown[inApp] = pendingDown.TryGetValue(inApp, out long curDown) ? curDown + readLen : readLen;
                     }
                 }
+
+                long now = Environment.TickCount64;
+                if (now - lastFlushTick >= 200)
+                {
+                    FlushAccumulators(pendingDown, pendingUp);
+                    lastFlushTick = now;
+                }
+            }
+
+            FlushAccumulators(pendingDown, pendingUp);
+        }
+
+        private void FlushAccumulators(Dictionary<string, long> pendingDown, Dictionary<string, long> pendingUp)
+        {
+            if (pendingDown.Count > 0)
+            {
+                foreach (var kvp in pendingDown)
+                {
+                    CumulativeDownBytes.AddOrUpdate(kvp.Key, kvp.Value, (_, old) => old + kvp.Value);
+                }
+                pendingDown.Clear();
+            }
+
+            if (pendingUp.Count > 0)
+            {
+                foreach (var kvp in pendingUp)
+                {
+                    CumulativeUpBytes.AddOrUpdate(kvp.Key, kvp.Value, (_, old) => old + kvp.Value);
+                }
+                pendingUp.Clear();
             }
         }
 
@@ -160,7 +222,7 @@ namespace NetPulseShaper.Core
             if (version == 4) // IPv4
             {
                 int ipHeaderLen = (packet[0] & 0x0F) * 4;
-                if (length < ipHeaderLen + 4) return false;
+                if (ipHeaderLen < 20 || length < ipHeaderLen + 4) return false;
 
                 byte protocol = packet[9];
                 if (protocol == 6 || protocol == 17) // TCP or UDP

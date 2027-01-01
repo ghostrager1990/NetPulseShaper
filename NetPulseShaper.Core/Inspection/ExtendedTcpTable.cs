@@ -11,6 +11,7 @@ namespace NetPulseShaper.Core.Inspection
     public static class ExtendedTcpTable
     {
         private const int AF_INET = 2;
+        private const uint ERROR_INSUFFICIENT_BUFFER = 122;
 
         public enum TCP_TABLE_CLASS
         {
@@ -74,55 +75,69 @@ namespace NetPulseShaper.Core.Inspection
             var map = new Dictionary<int, uint>();
             int bufferSize = 0;
 
-            GetExtendedTcpTable(IntPtr.Zero, ref bufferSize, true, AF_INET, TCP_TABLE_CLASS.TCP_TABLE_OWNER_PID_ALL, 0);
-            IntPtr tcpTablePtr = Marshal.AllocHGlobal(bufferSize);
-
-            try
+            for (int attempt = 0; attempt < 3; attempt++)
             {
-                if (GetExtendedTcpTable(tcpTablePtr, ref bufferSize, true, AF_INET, TCP_TABLE_CLASS.TCP_TABLE_OWNER_PID_ALL, 0) == 0)
+                uint status = GetExtendedTcpTable(IntPtr.Zero, ref bufferSize, true, AF_INET, TCP_TABLE_CLASS.TCP_TABLE_OWNER_PID_ALL, 0);
+                if (bufferSize <= 0) break;
+
+                IntPtr tcpTablePtr = Marshal.AllocHGlobal(bufferSize);
+                try
                 {
-                    int numEntries = Marshal.ReadInt32(tcpTablePtr);
-                    IntPtr rowPtr = IntPtr.Add(tcpTablePtr, 4);
-                    int rowSize = Marshal.SizeOf<MIB_TCPROW_OWNER_PID>();
-
-                    for (int i = 0; i < numEntries; i++)
+                    status = GetExtendedTcpTable(tcpTablePtr, ref bufferSize, true, AF_INET, TCP_TABLE_CLASS.TCP_TABLE_OWNER_PID_ALL, 0);
+                    if (status == 0)
                     {
-                        var row = Marshal.PtrToStructure<MIB_TCPROW_OWNER_PID>(rowPtr);
-                        int localPort = (ushort)IPAddress.NetworkToHostOrder((short)row.dwLocalPort);
-                        map[localPort] = row.dwOwningPid;
-                        rowPtr = IntPtr.Add(rowPtr, rowSize);
+                        int numEntries = Marshal.ReadInt32(tcpTablePtr);
+                        IntPtr rowPtr = IntPtr.Add(tcpTablePtr, 4);
+                        int rowSize = Marshal.SizeOf<MIB_TCPROW_OWNER_PID>();
+
+                        for (int i = 0; i < numEntries; i++)
+                        {
+                            var row = Marshal.PtrToStructure<MIB_TCPROW_OWNER_PID>(rowPtr);
+                            int localPort = (ushort)IPAddress.NetworkToHostOrder((short)row.dwLocalPort);
+                            map[localPort] = row.dwOwningPid;
+                            rowPtr = IntPtr.Add(rowPtr, rowSize);
+                        }
+                        break;
                     }
+                    if (status != ERROR_INSUFFICIENT_BUFFER) break;
                 }
-            }
-            finally
-            {
-                Marshal.FreeHGlobal(tcpTablePtr);
+                finally
+                {
+                    Marshal.FreeHGlobal(tcpTablePtr);
+                }
             }
 
             bufferSize = 0;
-            GetExtendedUdpTable(IntPtr.Zero, ref bufferSize, true, AF_INET, UDP_TABLE_CLASS.UDP_TABLE_OWNER_PID, 0);
-            IntPtr udpTablePtr = Marshal.AllocHGlobal(bufferSize);
-
-            try
+            for (int attempt = 0; attempt < 3; attempt++)
             {
-                if (GetExtendedUdpTable(udpTablePtr, ref bufferSize, true, AF_INET, UDP_TABLE_CLASS.UDP_TABLE_OWNER_PID, 0) == 0)
+                uint status = GetExtendedUdpTable(IntPtr.Zero, ref bufferSize, true, AF_INET, UDP_TABLE_CLASS.UDP_TABLE_OWNER_PID, 0);
+                if (bufferSize <= 0) break;
+
+                IntPtr udpTablePtr = Marshal.AllocHGlobal(bufferSize);
+                try
                 {
-                    int numEntries = Marshal.ReadInt32(udpTablePtr);
-                    IntPtr rowPtr = IntPtr.Add(udpTablePtr, 4);
-                    int rowSize = Marshal.SizeOf<MIB_UDPROW_OWNER_PID>();
-
-                    for (int i = 0; i < numEntries; i++)
+                    status = GetExtendedUdpTable(udpTablePtr, ref bufferSize, true, AF_INET, UDP_TABLE_CLASS.UDP_TABLE_OWNER_PID, 0);
+                    if (status == 0)
                     {
-                        var row = Marshal.PtrToStructure<MIB_UDPROW_OWNER_PID>(rowPtr);
-                        int localPort = (ushort)IPAddress.NetworkToHostOrder((short)row.dwLocalPort);
-                        map[localPort] = row.dwOwningPid;
-                        rowPtr = IntPtr.Add(rowPtr, rowSize);
+                        int numEntries = Marshal.ReadInt32(udpTablePtr);
+                        IntPtr rowPtr = IntPtr.Add(udpTablePtr, 4);
+                        int rowSize = Marshal.SizeOf<MIB_UDPROW_OWNER_PID>();
+
+                        for (int i = 0; i < numEntries; i++)
+                        {
+                            var row = Marshal.PtrToStructure<MIB_UDPROW_OWNER_PID>(rowPtr);
+                            int localPort = (ushort)IPAddress.NetworkToHostOrder((short)row.dwLocalPort);
+                            map[localPort] = row.dwOwningPid;
+                            rowPtr = IntPtr.Add(rowPtr, rowSize);
+                        }
+                        break;
                     }
+                    if (status != ERROR_INSUFFICIENT_BUFFER) break;
                 }
-            }
-            finally
-            {
-                Marshal.FreeHGlobal(udpTablePtr);
+                finally
+                {
+                    Marshal.FreeHGlobal(udpTablePtr);
+                }
             }
 
             return map;

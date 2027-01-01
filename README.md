@@ -1,66 +1,95 @@
+<div align="center">
+
+<img src="NetPulseShaper.UI/Assets/app_icon.png" alt="NetPulseShaper Logo" width="76">
+
 # NetPulseShaper
 
-![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?style=flat-square&logo=windows)
-![Framework](https://img.shields.io/badge/.NET%20Runtime-.NET%2010%20WPF-512BD4?style=flat-square&logo=dotnet)
-![License](https://img.shields.io/badge/License-MIT-F5A623?style=flat-square)
-[![Release](https://img.shields.io/github/v/release/ghostrager1990/NetPulseShaper?style=flat-square&color=00B4D8&label=release)](https://github.com/ghostrager1990/NetPulseShaper/releases/latest)
+**See every byte. Block any app. Map every route.**
 
-A lightweight, hardware-accelerated Windows network monitoring, traffic shaping, and application firewall utility with real-time per-process socket inspection, global Route Radar telemetry, and WFP driver integration.
+A modern, lightweight Windows network monitor, per-app firewall & global Route Radar utility powered by WinDivert.
 
----
+[![Release](https://img.shields.io/github/v/release/ghostrager1990/NetPulseShaper?color=00A4EF&style=flat-square&logo=github)](https://github.com/ghostrager1990/NetPulseShaper/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/ghostrager1990/NetPulseShaper/build.yml?branch=main&style=flat-square&label=build)](https://github.com/ghostrager1990/NetPulseShaper/actions)
+[![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D6?style=flat-square&logo=windows)](https://microsoft.com)
+[![.NET](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-## ✨ Features
+<br>
 
-- **Real-Time Traffic Inspection:** Live download/upload speed tracking and sparkline telemetry for every active Windows process.
-- **One-Click Firewall Rule Control:** Block or restore internet access per application instantly via the Windows Firewall engine.
-- **Interactive Route Radar:** Real-time GeoJSON-powered vector map visualizing external network hops, remote autonomous systems (AS), and calculated fiber RTT latencies.
-- **Aggregate Rolling Graph:** Configurable time-window bandwidth visualizer with smooth geometry rendering.
-- **Lightweight & High-Performance:** Built with .NET and hardware-accelerated WPF Direct-Render primitives.
-- **Multi-Language Support:** Dynamic runtime localization supporting English, German, Spanish, French, Italian, Japanese, Polish, Portuguese, Russian, and Simplified Chinese.
+<img src="docs/images/network_monitor.png" alt="NetPulseShaper Live Network Monitor" width="880">
 
----
+</div>
 
-## 📸 Interface Preview
-
-### Network Monitor & Process Inspection
-Real-time per-process socket inspection, bidirectional transfer speeds, and traffic sparklines.
-![Network Monitor](docs/images/network_monitor.png)
-
-### Route Radar & Geo-Routing Telemetry
-Endpoint geographic tracking, real-time hop discovery, and latency measurement over a dark vector map.
-![Route Radar](docs/images/route_radar.png)
-
-### Settings & Firewall Management
-Startup behavior toggles, system tray configuration, and runtime localization switching.
-![Settings & Options](docs/images/options.png)
+<details>
+<summary><b>📸 More Screenshots (Route Radar & Options)</b></summary>
+<br>
+<p align="center">
+  <img src="docs/images/route_radar.png" alt="NetPulseShaper Global Route Radar" width="49%">
+  <img src="docs/images/options.png" alt="NetPulseShaper Options & Localization" width="49%">
+</p>
+</details>
 
 ---
 
-## 🚀 Getting Started
+## ⚡ Why NetPulseShaper?
 
-### Prerequisites
-- Windows 10 (1809+) or Windows 11 (x64)
-- Administrator privileges (required for Windows Filtering Platform rules and TCP socket table inspection)
+Ever wonder what's silently chewing through your bandwidth or pinging servers across the globe?
 
-### Installation
-1. Download the latest **`NetPulseShaper_Setup_v1.0.0.exe`** from the [Releases](https://github.com/ghostrager1990/NetPulseShaper/releases) page.
-2. Run the installer and launch **NetPulseShaper**.
+**NetPulseShaper** combines **passive packet-level speed monitoring**, **one-click Windows Firewall control**, and a **global Route Radar map** in a sleek, low-overhead WPF app—**without slowing down or intercepting your live traffic**.
 
 ---
 
-## 🛠️ Credits & Attribution
+## ✨ Highlights
 
-NetPulseShaper is developed and maintained by **Stanorius** ([@ghostrager1990](https://github.com/ghostrager1990)).
-
-This project is made possible through the following open-source projects and libraries:
-
-* **[WPF-UI](https://github.com/lepoco/wpfui)** — Modern Fluent 2 UI components and design systems for WPF.
-* **[WinDivert](https://reqrypt.org/windivert.html)** — User-mode packet capture and kernel-level network diversion for Windows.
-* **[MaxMind GeoLite2 / IP2Location](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data)** — IP geolocation lookups and ASN resolution datasets.
-* **[Inno Setup](https://jrsoftware.org/isinfo.php)** — Packaging and deployment installer automation engine.
+| Feature | What It Gives You |
+| :--- | :--- |
+| **📡 Passive WinDivert Sniffing** | Uses `WINDIVERT_FLAG_SNIFF` with batched per-thread counters & cached PID lookups—zero packet drops and ultra-low CPU overhead. |
+| **🔥 One-Click App Firewall** | Block or unblock any running app's outbound access directly via Windows Firewall, plus reliable PowerShell wildcard rule cleanup. |
+| **🌍 Global Route Radar** | Visualizes active remote connections on a dark world map with latency & autonomous system telemetry—auto-detecting your origin location. |
+| **🌍 10 Built-In Languages** | Switch cleanly between English, Deutsch, Español, Français, Italiano, 日本語, Polski, Português, Русский, and 简体中文. |
+| **🚀 Silent Elevated Startup** | Registers via Windows Task Scheduler (`/SC ONLOGON /RL HIGHEST`, with `HKCU\...\Run` fallback) to launch quietly into your tray. |
+| **🔒 Built-In Safety** | Named `Mutex` single-instance guard, `ERROR_INSUFFICIENT_BUFFER` socket retries, clean icon & driver disposal on exit, and automated CI builds. |
 
 ---
 
-## 📄 License
+## 🚀 Download & Run
 
-This project is licensed under the [MIT License](LICENSE) — see the LICENSE file for details.
+Grab the latest release from **[Releases](https://github.com/ghostrager1990/NetPulseShaper/releases)**:
+
+* **`NetPulseShaper-v1.1.0-win-x64.zip`** — clean **3-file package** (no `.NET 10` runtime required):
+  * `NetPulseShaper.exe` *(self-contained single-file app)*
+  * `WinDivert.dll` *(kept beside the exe)*
+  * `WinDivert64.sys` *(kernel driver kept beside the exe)*
+
+1. Extract all **3 files** into the same folder.
+2. Run **`NetPulseShaper.exe`** (requests Administrator via manifest for WinDivert and Windows Firewall).
+
+> [!NOTE]
+> Keep `WinDivert.dll` and `WinDivert64.sys` in the same folder as `NetPulseShaper.exe`—Windows loads the `.sys` driver directly from disk.
+
+---
+
+## 🛠️ Building from Source
+
+```bash
+git clone https://github.com/ghostrager1990/NetPulseShaper.git
+cd NetPulseShaper
+
+# Build
+dotnet build NetPulseShaper.UI/NetPulseShaper.UI.csproj -c Release -p:Platform=x64
+
+# Publish single-file win-x64 exe (plus WinDivert driver files)
+dotnet publish NetPulseShaper.UI/NetPulseShaper.UI.csproj -c Release -r win-x64 --self-contained true \
+  -p:Platform=x64 -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true \
+  -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o ./publish/win-x64
+```
+
+**Tech Stack:** C# · .NET 10.0 (WPF) · [WPF-UI](https://github.com/lepoco/wpfui) · [WinDivert](https://reqrypt.org/windivert.html) · IP Helper API (`iphlpapi.dll`) · GitHub Actions
+
+---
+
+## 📄 License & Credits
+
+* Licensed under the **[MIT License](LICENSE)**.
+* **WinDivert:** Copyright © basil00 (LGPLv3 / GPLv2 dual-licensed).
+* Developed by **Stanorius**.

@@ -56,6 +56,10 @@ namespace NetPulseShaper.UI
         [DllImport("shell32.dll", CharSet = CharSet.Auto)]
         private static extern uint ExtractIconEx(string szFileName, int nIconIndex, out IntPtr phiconLarge, out IntPtr phiconSmall, uint nIcons);
 
+        [DllImport("user32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool DestroyIcon(IntPtr hIcon);
+
         private NOTIFYICONDATA _notifyData;
         private bool _isTrayActive = false;
         private IntPtr _hIcon = IntPtr.Zero;
@@ -174,8 +178,12 @@ namespace NetPulseShaper.UI
             base.OnClosed(e);
             RemoveNativeTray();
 
-            System.Windows.Application.Current.Shutdown();
-            Environment.Exit(0);
+            if (DataContext is IDisposable disposable)
+            {
+                disposable.Dispose();
+            }
+
+            System.Windows.Application.Current?.Shutdown();
         }
 
         private void ExitApplication()
@@ -195,6 +203,12 @@ namespace NetPulseShaper.UI
             {
                 Shell_NotifyIcon(NIM_DELETE, ref _notifyData);
                 _isTrayActive = false;
+            }
+
+            if (_hIcon != IntPtr.Zero)
+            {
+                DestroyIcon(_hIcon);
+                _hIcon = IntPtr.Zero;
             }
         }
 
